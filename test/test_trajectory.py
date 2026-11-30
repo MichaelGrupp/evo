@@ -352,6 +352,27 @@ class TestPoseTrajectory3D(unittest.TestCase):
         self.assertGreaterEqual(traj.timestamps[0], start)
         self.assertLessEqual(traj.timestamps[-1], end)
 
+    def test_reduce_to_time_range_with_optional_bounds(self):
+        cases = (
+            (0.0, None, [0.0, 1.0]),
+            (None, 0.0, [-1.0, 0.0]),
+            (None, None, [-1.0, 0.0, 1.0]),
+        )
+        for start, end, expected_timestamps in cases:
+            with self.subTest(start=start, end=end):
+                traj = helpers.fake_trajectory(3, 1.0, start_time=-1.0)
+                traj.reduce_to_time_range(start, end)
+                self.assertEqual(traj.num_poses, len(expected_timestamps))
+                np.testing.assert_array_equal(
+                    traj.timestamps, expected_timestamps
+                )
+
+    def test_reduce_empty_trajectory_without_time_bounds(self):
+        traj = helpers.fake_trajectory(1, 1.0)
+        traj.reduce_to_ids([])
+        traj.reduce_to_time_range()
+        self.assertEqual(traj.num_poses, 0)
+
     def test_reduce_to_empty_time_range(self):
         """
         A time-range that doesn't intersect should produce an empty trajectory.

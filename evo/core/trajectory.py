@@ -495,12 +495,18 @@ class PoseTrajectory3D(PosePath3D, object):
         :param end_timestamp: any data with larger timestamp is removed
                               if None: current end timestamp
         """
+        if start_timestamp is None and end_timestamp is None:
+            return
         if self.num_poses == 0:
             raise TrajectoryException("trajectory is empty")
         if start_timestamp is None:
             start_timestamp = self.timestamps[0]
+        else:
+            logger.info(f"Using time range start: {start_timestamp}s")
         if end_timestamp is None:
             end_timestamp = self.timestamps[-1]
+        else:
+            logger.info(f"Using time range end: {end_timestamp}s")
         if start_timestamp > end_timestamp:
             raise TrajectoryException(
                 "start_timestamp is greater than end_timestamp "

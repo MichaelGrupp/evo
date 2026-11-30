@@ -65,12 +65,7 @@ def run(args: argparse.Namespace) -> None:
         traj_est, PoseTrajectory3D
     ):
         logger.debug(SEP)
-        if args.t_start or args.t_end:
-            if args.t_start:
-                logger.info(f"Using time range start: {args.t_start}s")
-            if args.t_end:
-                logger.info(f"Using time range end: {args.t_end}s")
-            traj_ref.reduce_to_time_range(args.t_start, args.t_end)
+        traj_ref.reduce_to_time_range(args.t_start, args.t_end)
         sync_method = SyncMethod(args.sync_method)
         logger.debug(
             f"Synchronizing trajectories ({sync_method.value} method)..."

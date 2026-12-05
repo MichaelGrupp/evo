@@ -78,7 +78,7 @@ def configure_blueprint() -> rrb.BlueprintLike:
             column_shares=[2, 1],
         ),
         # TODO: hide the selection panel by default?
-        rrb.SelectionPanel(expanded=True),
+        rrb.SelectionPanel(state="expanded"),
     )
 
 

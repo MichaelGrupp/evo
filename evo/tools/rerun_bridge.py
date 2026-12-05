@@ -7,7 +7,7 @@ from packaging import version
 from typing import Sequence
 
 import rerun as rr
-from rerun.datatypes import Float64ArrayLike, Float32ArrayLike, Rgba32ArrayLike
+from rerun.encodings import Float64ArrayLike, Float32ArrayLike, Rgba32ArrayLike
 from rerun.experimental import ViewerClient
 
 import numpy as np
@@ -35,7 +35,7 @@ def _check_rerun_version(min_version: str) -> None:
 
 # Minimum required Rerun version.
 # Update also pyproject.toml when bumping this.
-_check_rerun_version("0.34.0")
+_check_rerun_version("0.45.0")
 
 
 def connect_or_spawn(

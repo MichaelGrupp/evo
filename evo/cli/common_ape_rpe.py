@@ -352,8 +352,8 @@ def send_rerun_blueprint(
                     ),
                 ]
             ),
-            rrb.SelectionPanel(expanded=False),
-            rrb.TimePanel(expanded=False),
+            rrb.SelectionPanel(state="collapsed"),
+            rrb.TimePanel(state="collapsed"),
         )
     )
 

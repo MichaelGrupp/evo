@@ -363,8 +363,8 @@ def send_to_rerun(
                 grid_columns=1,
                 row_shares=[2.0, 1.0],
             ),
-            rrb.SelectionPanel(expanded=False),
-            rrb.TimePanel(expanded=False),
+            rrb.SelectionPanel(state="collapsed"),
+            rrb.TimePanel(state="collapsed"),
         )
     )
 

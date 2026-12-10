@@ -99,7 +99,7 @@ def so3_log_angle(r: np.ndarray, degrees: bool = False) -> float:
 
 
 def se3(
-    r: np.ndarray = np.eye(3), t: np.ndarray = np.array([0, 0, 0])
+    r: np.ndarray | None = None, t: np.ndarray | None = None
 ) -> np.ndarray:
     """
     :param r: SO(3) rotation matrix
@@ -107,8 +107,10 @@ def se3(
     :return: SE(3) transformation matrix
     """
     se3 = np.eye(4)
-    se3[:3, :3] = r
-    se3[:3, 3] = t
+    if r is not None:
+        se3[:3, :3] = r
+    if t is not None:
+        se3[:3, 3] = t
     return se3
 
 

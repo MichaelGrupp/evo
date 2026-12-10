@@ -38,10 +38,7 @@ def confirm(
     msg: str = "enter 'y' to confirm or any other key to cancel",
     key: str = "y",
 ) -> bool:
-    if input(msg + "\n") != key:
-        return False
-    else:
-        return True
+    return input(msg + "\n") == key
 
 
 def check_and_confirm_overwrite(file_path: PathStr) -> bool:

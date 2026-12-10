@@ -21,7 +21,6 @@ along with evo.  If not, see <http://www.gnu.org/licenses/>.
 from __future__ import annotations
 
 import logging
-from collections.abc import Sequence
 from typing import TYPE_CHECKING, cast
 
 from evo import EvoException
@@ -29,7 +28,7 @@ from evo.core.sync import SyncMethod
 from evo.core.trajectory import PoseTrajectory3D, merge
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
 
     import numpy as np
 
@@ -129,7 +128,7 @@ class TrajectoryBundle:
         self.trajectories = {
             "merged_trajectory": merge(
                 cast(
-                    Sequence[PoseTrajectory3D],
+                    "Sequence[PoseTrajectory3D]",
                     list(self.trajectories.values()),
                 )
             )

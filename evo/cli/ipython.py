@@ -19,7 +19,6 @@ along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
 import argparse
-import os
 import shutil
 import subprocess as sp
 import sys
@@ -39,9 +38,8 @@ def main() -> None:
     main_parser = argparse.ArgumentParser(
         description=DESC, formatter_class=argparse.RawTextHelpFormatter
     )
-    args, other_args = main_parser.parse_known_args()
+    _args, other_args = main_parser.parse_known_args()
     other_args = [] if other_args is None else other_args
-    FNULL = open(os.devnull, "w")
 
     # check if IPython is installed properly
     ipython = "ipython3"
@@ -56,7 +54,9 @@ def main() -> None:
 
     try:
         sp.check_call(
-            [ipython, "profile", "locate", "evo"], stdout=FNULL, stderr=FNULL
+            [ipython, "profile", "locate", "evo"],
+            stdout=sp.DEVNULL,
+            stderr=sp.DEVNULL,
         )
     except sp.CalledProcessError:
         print("IPython profile for evo is not installed", file=sys.stderr)
@@ -69,7 +69,7 @@ def main() -> None:
         shutil.copy(config, Path(profile_dir) / "ipython_config.py")
     try:
         sp.check_call(
-            [python, "-m", "IPython", "--profile", "evo"] + other_args
+            [python, "-m", "IPython", "--profile", "evo", *other_args]
         )
     except sp.CalledProcessError as e:
         print("IPython error", e.output, file=sys.stderr)

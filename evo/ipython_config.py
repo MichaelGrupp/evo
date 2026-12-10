@@ -1,7 +1,7 @@
 from colorama import Fore, Style
 
 # Configuration file for ipython.
-c = get_config()  # type: ignore
+c = get_config()  # type: ignore  # noqa: F821 - provided by IPython
 
 # ------------------------------------------------------------------------------
 # InteractiveShellApp(Configurable) configuration

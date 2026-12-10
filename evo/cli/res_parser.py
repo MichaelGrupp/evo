@@ -4,9 +4,7 @@ import argparse
 def parser() -> argparse.ArgumentParser:
     basic_desc = "tool for processing one or multiple result files"
     lic = "(c) evo authors"
-    main_parser = argparse.ArgumentParser(
-        description="%s %s" % (basic_desc, lic)
-    )
+    main_parser = argparse.ArgumentParser(description=f"{basic_desc} {lic}")
     output_opts = main_parser.add_argument_group("output options")
     usability_opts = main_parser.add_argument_group("usability options")
     main_parser.add_argument(

@@ -138,8 +138,8 @@ def read_tum_trajectory_file(file_path: PathStrHandle) -> PoseTrajectory3D:
         raise FileInterfaceException(error_msg)
     try:
         mat = np.array(raw_mat).astype(float)
-    except ValueError:
-        raise FileInterfaceException(error_msg)
+    except ValueError as error:
+        raise FileInterfaceException(error_msg) from error
     stamps = mat[:, 0]  # n x 1
     xyz = mat[:, 1:4]  # n x 3
     quat = mat[:, 4:]  # n x 4
@@ -162,9 +162,12 @@ def write_tum_trajectory_file(
     :param confirm_overwrite: whether to require user interaction
            to overwrite existing files
     """
-    if confirm_overwrite and isinstance(file_path, (str, Path)):
-        if not user.check_and_confirm_overwrite(file_path):
-            return
+    if (
+        confirm_overwrite
+        and isinstance(file_path, (str, Path))
+        and not user.check_and_confirm_overwrite(file_path)
+    ):
+        return
     if not isinstance(traj, PoseTrajectory3D):
         raise FileInterfaceException(
             "trajectory must be a PoseTrajectory3D object"
@@ -194,8 +197,8 @@ def read_kitti_poses_file(file_path: PathStrHandle) -> PosePath3D:
         raise FileInterfaceException(error_msg)
     try:
         mat = np.array(raw_mat).astype(float)
-    except ValueError:
-        raise FileInterfaceException(error_msg)
+    except ValueError as error:
+        raise FileInterfaceException(error_msg) from error
     # fmt: off
     poses = [np.array([[r[0], r[1], r[2], r[3]],
                        [r[4], r[5], r[6], r[7]],
@@ -216,9 +219,12 @@ def write_kitti_poses_file(
     :param confirm_overwrite: whether to require user interaction
            to overwrite existing files
     """
-    if confirm_overwrite and isinstance(file_path, (str, Path)):
-        if not user.check_and_confirm_overwrite(file_path):
-            return
+    if (
+        confirm_overwrite
+        and isinstance(file_path, (str, Path))
+        and not user.check_and_confirm_overwrite(file_path)
+    ):
+        return
     # first 3 rows  of SE(3) matrix flattened
     poses_flat = [p.flatten()[:-4] for p in traj.poses_se3]
     np.savetxt(file_path, poses_flat, delimiter=" ")
@@ -241,8 +247,8 @@ def read_euroc_csv_trajectory(file_path: PathStrHandle) -> PoseTrajectory3D:
         raise FileInterfaceException(error_msg)
     try:
         mat = np.array(raw_mat).astype(float)
-    except ValueError:
-        raise FileInterfaceException(error_msg)
+    except ValueError as error:
+        raise FileInterfaceException(error_msg) from error
     stamps = np.divide(mat[:, 0], 1e9)  # n x 1  -  nanoseconds to seconds
     xyz = mat[:, 1:4]  # n x 3
     quat = mat[:, 4:8]  # n x 4
@@ -316,8 +322,10 @@ def ros2_bag_storage_plugin(key: str) -> StoragePlugin:
     """
     try:
         return ROS2_STORAGE_PLUGINS[key.lower()]
-    except KeyError:
-        raise FileInterfaceException(f"Unsupported ROS2 storage plugin: {key}")
+    except KeyError as error:
+        raise FileInterfaceException(
+            f"Unsupported ROS2 storage plugin: {key}"
+        ) from error
 
 
 def read_bag_trajectory(
@@ -460,7 +468,10 @@ def write_bag_trajectory(
 
     seq = 0
     for stamp, xyz, quat in zip(
-        traj.timestamps, traj.positions_xyz, traj.orientations_quat_wxyz
+        traj.timestamps,
+        traj.positions_xyz,
+        traj.orientations_quat_wxyz,
+        strict=True,
     ):
         sec = int(stamp // 1)
         nanosec = int((stamp - sec) * 1e9)
@@ -597,7 +608,7 @@ def load_transform_json(json_path: PathStrHandle) -> np.ndarray:
     if hasattr(json_path, "read"):
         data = json.load(json_path)
     else:
-        with open(json_path, "r") as tf_file:
+        with open(json_path) as tf_file:
             data = json.load(tf_file)
     keys = ("x", "y", "z", "qx", "qy", "qz", "qw")
     if not all(key in data for key in keys):
@@ -606,7 +617,7 @@ def load_transform_json(json_path: PathStrHandle) -> np.ndarray:
         )
     xyz = np.array([data["x"], data["y"], data["z"]])
     quat = np.array([data["qw"], data["qx"], data["qy"], data["qz"]])
-    scale = 1 if "scale" not in data else data["scale"]
+    scale = data.get("scale", 1)
     t = lie.sim3(lie.so3_from_se3(tr.quaternion_matrix(quat)), xyz, scale)
     return t
 

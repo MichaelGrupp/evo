@@ -58,6 +58,11 @@ jobs:
           pip install mypy types-PyYAML
           mypy .
 
+      - name: ruff
+        run: |
+          pip install ruff
+          ruff check evo/ examples/ test/
+
       - name: black
         run: |
           pip install black

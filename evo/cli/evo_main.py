@@ -121,7 +121,7 @@ def main() -> None:
             pkg_parser.print_help()
             sys.exit(1)
         if args.license:
-            print(open(PACKAGE_BASE_PATH / "LICENSE").read())
+            print((PACKAGE_BASE_PATH / "LICENSE").read_text())
         if args.info:
             main_parser.print_usage()
             print(DESC)
@@ -150,7 +150,7 @@ def main() -> None:
             from evo.tools import user
 
             if user.confirm("clear logfile? (y/n)"):
-                open(settings.GLOBAL_LOGFILE_PATH, mode="w")
+                settings.GLOBAL_LOGFILE_PATH.write_text("")
 
     elif args.subcommand == "cat_log":
         if os.name == "nt":
@@ -164,7 +164,7 @@ def main() -> None:
                     end=line_end,
                 )
             else:
-                print(open(settings.GLOBAL_LOGFILE_PATH).read(), end="")
+                print(settings.GLOBAL_LOGFILE_PATH.read_text(), end="")
         elif not settings.SETTINGS.global_logfile_enabled:
             print("logfile disabled", end=line_end)
             sys.exit(1)
@@ -180,10 +180,7 @@ def main() -> None:
                     "%(module)s.%(funcName)s():%(lineno)s", args.source
                 )
             log.configure_logging(silent=True, file_fmt=file_fmt)
-            if not args.message:
-                msg = sys.stdin.read()
-            else:
-                msg = args.message
+            msg = sys.stdin.read() if not args.message else args.message
             getattr(logger, args.loglevel)(msg)
         if args.clear_log:
-            open(settings.GLOBAL_LOGFILE_PATH, mode="w")
+            settings.GLOBAL_LOGFILE_PATH.write_text("")

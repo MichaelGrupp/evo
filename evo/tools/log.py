@@ -49,7 +49,7 @@ DEFAULT_LONG_FMT = (
 
 class ConsoleFormatter(logging.Formatter):
     def __init__(self, fmt="%(msg)s"):
-        super(ConsoleFormatter, self).__init__(fmt)
+        super().__init__(fmt)
         self.critical_fmt = CONSOLE_ERROR_FMT
         self.error_fmt = CONSOLE_ERROR_FMT
         self.warning_fmt = CONSOLE_WARN_FMT
@@ -57,9 +57,7 @@ class ConsoleFormatter(logging.Formatter):
         self.debug_fmt = fmt
 
     def format(self, record):
-        if record.levelno == logging.CRITICAL:
-            self._fmt = self.error_fmt
-        elif record.levelno == logging.ERROR:
+        if record.levelno in (logging.CRITICAL, logging.ERROR):
             self._fmt = self.error_fmt
         elif record.levelno == logging.WARNING:
             self._fmt = self.warning_fmt

@@ -46,13 +46,13 @@ class SettingsException(EvoException):
 
 class SettingsContainer(dict):
     def __init__(self, data: dict, lock: bool = True):
-        super(SettingsContainer, self).__init__()
+        super().__init__()
         for k, v in data.items():
             setattr(self, k, v)
-        setattr(self, "__locked__", lock)
+        self.__locked__ = lock
 
     @classmethod
-    def from_json_file(cls, settings_path: Path) -> "SettingsContainer":
+    def from_json_file(cls, settings_path: Path) -> SettingsContainer:
         with open(settings_path) as settings_file:
             data = json.load(settings_file)
         return SettingsContainer(data)
@@ -103,7 +103,8 @@ def reset(
     if not destination.exists() or parameter_subset is None:
         write_to_json_file(destination, DEFAULT_SETTINGS_DICT)
     elif parameter_subset:
-        reset_settings = json.load(open(destination))
+        with open(destination) as settings_file:
+            reset_settings = json.load(settings_file)
         for parameter in parameter_subset:
             if parameter not in DEFAULT_SETTINGS_DICT:
                 continue
@@ -120,7 +121,7 @@ def initialize_if_needed() -> None:
         USER_ASSETS_PATH.mkdir()
 
     if not USER_ASSETS_VERSION_PATH.exists():
-        open(USER_ASSETS_VERSION_PATH, "w").write(__version__)
+        USER_ASSETS_VERSION_PATH.write_text(__version__)
 
     if not DEFAULT_PATH.exists():
         try:
@@ -139,16 +140,17 @@ def update_if_outdated() -> None:
     """
     Update user settings to a new version if needed.
     """
-    if open(USER_ASSETS_VERSION_PATH).read() == __version__:
+    if USER_ASSETS_VERSION_PATH.read_text() == __version__:
         return
     from evo.tools.settings_template import DEFAULT_SETTINGS_DICT
 
-    old_settings = json.loads(open(DEFAULT_PATH).read())
+    with open(DEFAULT_PATH) as settings_file:
+        old_settings = json.load(settings_file)
     updated_settings = merge_dicts(
         old_settings, DEFAULT_SETTINGS_DICT, soft=True
     )
     write_to_json_file(DEFAULT_PATH, updated_settings)
-    open(USER_ASSETS_VERSION_PATH, "w").write(__version__)
+    USER_ASSETS_VERSION_PATH.write_text(__version__)
     print(f"{Fore.LIGHTYELLOW_EX}Updated outdated {DEFAULT_PATH}{Fore.RESET}")
 
 

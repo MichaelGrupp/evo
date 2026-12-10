@@ -21,6 +21,7 @@ along with evo.  If not, see <http://www.gnu.org/licenses/>.
 from __future__ import annotations
 
 import logging
+from itertools import pairwise
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -58,7 +59,7 @@ def filter_pairs_by_index(
         ]
     else:
         ids = np.arange(0, len(poses), delta, dtype=int)
-        id_pairs = [(int(i), int(j)) for i, j in zip(ids, ids[1:])]
+        id_pairs = [(int(i), int(j)) for i, j in pairwise(ids)]
     return id_pairs
 
 
@@ -106,7 +107,7 @@ def filter_pairs_by_path(
             if current_path >= delta:
                 ids.append(i)
                 current_path = 0.0
-        id_pairs = [(i, j) for i, j in zip(ids, ids[1:])]
+        id_pairs = [(i, j) for i, j in pairwise(ids)]
     return id_pairs
 
 
@@ -174,7 +175,7 @@ def filter_pairs_by_angle(
     else:
         delta_angles = [
             lie.so3_log_angle(lie.relative_so3(p1[:3, :3], p2[:3, :3]))
-            for p1, p2 in zip(poses, poses[1:])
+            for p1, p2 in pairwise(poses)
         ]
         accumulated_delta = 0.0
         current_start_index = 0

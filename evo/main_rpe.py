@@ -130,7 +130,7 @@ def rpe(
     # Note: the pose at index 0 is added for plotting purposes, although it has
     # no RPE value assigned to it since it has no previous pose.
     # (for each pair (i, j), the 'delta_ids' represent only j)
-    delta_ids_with_first_pose = [0] + rpe_metric.delta_ids
+    delta_ids_with_first_pose = [0, *rpe_metric.delta_ids]
     traj_ref.reduce_to_ids(delta_ids_with_first_pose)
     traj_est.reduce_to_ids(delta_ids_with_first_pose)
     rpe_result.add_trajectory(ref_name, traj_ref)

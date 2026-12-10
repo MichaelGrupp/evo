@@ -119,10 +119,7 @@ def run(args: argparse.Namespace) -> None:
         error_df.sort_index(inplace=True)
 
     # check titles
-    if args.ignore_title:
-        first_title = ""
-    else:
-        first_title = df.loc["info", "title"].iloc[0]
+    first_title = "" if args.ignore_title else df.loc["info", "title"].iloc[0]
     first_file = args.result_files[0]
     if not args.no_warnings and not args.ignore_title:
         checks = df.loc["info", "title"] != first_title
@@ -272,20 +269,18 @@ def run(args: argparse.Namespace) -> None:
 
         # box plot
         fig_box = plt.figure(figsize=figsize)
-        ax = sns.boxplot(
+        sns.boxplot(
             x=raw_tidy["estimate"], y=raw_tidy[metric_label], ax=fig_box.gca()
         )
-        # ax.set_xticklabels(labels=[item.get_text() for item in ax.get_xticklabels()], rotation=30)
         plot_collection.add_figure("box_plot", fig_box)
 
         # violin plot
         fig_violin = plt.figure(figsize=figsize)
-        ax = sns.violinplot(
+        sns.violinplot(
             x=raw_tidy["estimate"],
             y=raw_tidy[metric_label],
             ax=fig_violin.gca(),
         )
-        # ax.set_xticklabels(labels=[item.get_text() for item in ax.get_xticklabels()], rotation=30)
         plot_collection.add_figure("violin_histogram", fig_violin)
 
         if args.plot:

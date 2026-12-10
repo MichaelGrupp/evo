@@ -25,6 +25,7 @@ import logging
 from typing import TYPE_CHECKING
 from enum import Enum, unique
 from functools import cached_property
+from itertools import pairwise
 
 import numpy as np
 
@@ -57,7 +58,7 @@ class Plane(Enum):
     YZ = "yz"
 
 
-class PosePath3D(object):
+class PosePath3D:
     """
     just a path, no temporal information
     also: base class for real trajectory
@@ -102,7 +103,7 @@ class PosePath3D(object):
         equal &= all(
             [
                 np.allclose(p1, p2)
-                for p1, p2 in zip(self.poses_se3, other.poses_se3)
+                for p1, p2 in zip(self.poses_se3, other.poses_se3, strict=True)
             ]
         )
         # q and -q represent the same rotation, check sign per pose.
@@ -192,10 +193,10 @@ class PosePath3D(object):
             ids = np.arange(0, self.num_poses, 1, dtype=int)
             rel_poses = [
                 lie.relative_se3(poses[int(i)], poses[int(j)]).dot(t)
-                for i, j in zip(ids, ids[1:])
+                for i, j in pairwise(ids)
             ]
             new_poses = [poses[0]]
-            for i, j in zip(ids[:-1], ids):
+            for i, j in zip(ids[:-1], ids, strict=False):
                 new_poses.append(new_poses[j].dot(rel_poses[i]))
         else:
             new_poses = [np.dot(t, p) for p in poses]
@@ -244,7 +245,7 @@ class PosePath3D(object):
 
     def align(
         self,
-        traj_ref: "PosePath3D",
+        traj_ref: PosePath3D,
         correct_scale: bool = False,
         correct_only_scale: bool = False,
         n: int = -1,
@@ -292,7 +293,7 @@ class PosePath3D(object):
 
         return r_a, t_a, s
 
-    def align_origin(self, traj_ref: "PosePath3D") -> np.ndarray:
+    def align_origin(self, traj_ref: PosePath3D) -> np.ndarray:
         """
         align the origin to the origin of a reference trajectory
         :param traj_ref: reference trajectory
@@ -419,7 +420,7 @@ class PosePath3D(object):
         return {}  # no idea yet
 
 
-class PoseTrajectory3D(PosePath3D, object):
+class PoseTrajectory3D(PosePath3D):
     """
     a PosePath with temporal information
     """
@@ -436,7 +437,7 @@ class PoseTrajectory3D(PosePath3D, object):
         """
         :param timestamps: optional nx1 list of timestamps
         """
-        super(PoseTrajectory3D, self).__init__(
+        super().__init__(
             positions_xyz, orientations_quat_wxyz, poses_se3, meta, name
         )
         # this is a bit ugly...
@@ -445,7 +446,7 @@ class PoseTrajectory3D(PosePath3D, object):
         self.timestamps = np.array(timestamps)
 
     def __str__(self) -> str:
-        s = super(PoseTrajectory3D, self).__str__()
+        s = super().__str__()
         return (
             s + f", {self.timestamps[-1] - self.timestamps[0]:.3f}s duration"
         )
@@ -455,7 +456,7 @@ class PoseTrajectory3D(PosePath3D, object):
             return False
         if not self.num_poses == other.num_poses:
             return False
-        equal = super(PoseTrajectory3D, self).__eq__(other)
+        equal = super().__eq__(other)
         equal &= np.allclose(self.timestamps, other.timestamps)
         return equal
 
@@ -483,7 +484,7 @@ class PoseTrajectory3D(PosePath3D, object):
         )
 
     def reduce_to_ids(self, ids: Sequence[int] | np.ndarray) -> None:
-        super(PoseTrajectory3D, self).reduce_to_ids(ids)
+        super().reduce_to_ids(ids)
         self.timestamps = self.timestamps[ids]
 
     def reduce_to_time_range(
@@ -527,7 +528,7 @@ class PoseTrajectory3D(PosePath3D, object):
         self,
         timestamps: np.ndarray,
         extrapolate: bool = False,
-    ) -> "PoseTrajectory3D":
+    ) -> PoseTrajectory3D:
         """
         Interpolates the trajectory at the given timestamps using linear
         interpolation for the positions and spherical linear interpolation
@@ -578,12 +579,12 @@ class PoseTrajectory3D(PosePath3D, object):
 
     def sync_with(
         self,
-        other: "PoseTrajectory3D",
+        other: PoseTrajectory3D,
         *,
         sync_method: SyncMethod = SyncMethod.nearest_time,
         max_diff: float = 0.01,
         offset_2: float = 0.0,
-    ) -> tuple["PoseTrajectory3D", "PoseTrajectory3D"]:
+    ) -> tuple[PoseTrajectory3D, PoseTrajectory3D]:
         """
         Synchronizes this trajectory with another one in time, see
         sync.associate_trajectories().
@@ -671,7 +672,7 @@ class PoseTrajectory3D(PosePath3D, object):
     def check(self) -> tuple[bool, dict]:
         if self.num_poses == 0:
             return True, {}
-        valid, details = super(PoseTrajectory3D, self).check()
+        valid, details = super().check()
         len_stamps_valid = len(self.timestamps) == len(self.positions_xyz)
         valid &= len_stamps_valid
         details["nr. of stamps"] = "ok" if len_stamps_valid else "wrong"
@@ -692,7 +693,7 @@ class PoseTrajectory3D(PosePath3D, object):
         """
         :return: dictionary with some infos about the trajectory
         """
-        infos = super(PoseTrajectory3D, self).get_infos()
+        infos = super().get_infos()
         infos["duration (s)"] = self.timestamps[-1] - self.timestamps[0]
         infos["t_start (s)"] = self.timestamps[0]
         infos["t_end (s)"] = self.timestamps[-1]
@@ -704,7 +705,7 @@ class PoseTrajectory3D(PosePath3D, object):
         """
         if self.num_poses < 2:
             return {}
-        stats = super(PoseTrajectory3D, self).get_statistics()
+        stats = super().get_statistics()
         try:
             speeds = self.speeds
             vmax = speeds.max()

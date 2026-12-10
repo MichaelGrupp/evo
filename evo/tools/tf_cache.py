@@ -110,7 +110,7 @@ class TfDuration(Ros1TimeLike, Ros2TimeLike, Ros2StampLike):
     nanosec: int
 
     @classmethod
-    def from_sec(cls, sec: float) -> "TfDuration":
+    def from_sec(cls, sec: float) -> TfDuration:
         """Instantiates a duration given a number of seconds."""
         frac, whole = math.modf(sec)
         return cls(sec=int(whole), nanosec=int(frac * 1e9))
@@ -158,7 +158,7 @@ class CacheKey:
         return hash(f"{self.reader.path}+{self.topic}")
 
 
-class TfCache(object):
+class TfCache:
     """
     For caching TF messages and looking up trajectories of specific transforms.
 

@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import copy
 import logging
+from itertools import pairwise
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -40,7 +41,7 @@ class ResultException(EvoException):
     pass
 
 
-class Result(object):
+class Result:
     def __init__(self):
         self.info = {}
         self.stats = {}
@@ -104,7 +105,7 @@ def merge_results(results: Sequence[Result]) -> Result:
     # Check if all results share keys for "stats" and "np_arrays" dicts.
     dict_lists = [[r.np_arrays for r in results], [r.stats for r in results]]
     for dicts in dict_lists:
-        if not all(a.keys() == b.keys() for a, b in zip(dicts, dicts[1:])):
+        if not all(a.keys() == b.keys() for a, b in pairwise(dicts)):
             raise ResultException("can't merge results with non-matching keys")
 
     # Determine merge strategy:
@@ -113,7 +114,7 @@ def merge_results(results: Sequence[Result]) -> Result:
         {key: array.size for key, array in r.np_arrays.items()}
         for r in results
     ]
-    if not all(a == b for a, b in zip(array_sizes, array_sizes[1:])):
+    if not all(a == b for a, b in pairwise(array_sizes)):
         logger.warning("Appending raw value arrays due to different lengths.")
         strategy = "append"
     else:

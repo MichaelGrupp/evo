@@ -83,7 +83,9 @@ class PoseCache:
     def poses_se3(self) -> list[np.ndarray]:
         return [
             lie.se3(lie.so3_from_se3(tr.quaternion_matrix(q)), p)
-            for q, p in zip(self.orientations_quat_wxyz, self.positions_xyz)
+            for q, p in zip(
+                self.orientations_quat_wxyz, self.positions_xyz, strict=True
+            )
         ]
 
     @cached_property

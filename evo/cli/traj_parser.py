@@ -212,14 +212,12 @@ def parser() -> argparse.ArgumentParser:
         help=".json file with parameters (priority over command line args)",
     )
 
-    main_parser = argparse.ArgumentParser(
-        description="%s %s" % (basic_desc, lic)
-    )
+    main_parser = argparse.ArgumentParser(description=f"{basic_desc} {lic}")
     sub_parsers = main_parser.add_subparsers(dest="subcommand")
     sub_parsers.required = True
     kitti_parser = sub_parsers.add_parser(
         "kitti",
-        description="%s for KITTI pose files - %s" % (basic_desc, lic),
+        description=f"{basic_desc} for KITTI pose files - {lic}",
         parents=[shared_parser],
     )
     kitti_parser.add_argument(
@@ -228,7 +226,7 @@ def parser() -> argparse.ArgumentParser:
 
     tum_parser = sub_parsers.add_parser(
         "tum",
-        description="%s for TUM trajectory files - %s" % (basic_desc, lic),
+        description=f"{basic_desc} for TUM trajectory files - {lic}",
         parents=[shared_parser],
     )
     tum_parser.add_argument(
@@ -237,7 +235,7 @@ def parser() -> argparse.ArgumentParser:
 
     euroc_parser = sub_parsers.add_parser(
         "euroc",
-        description="%s for EuRoC MAV .csv's - %s" % (basic_desc, lic),
+        description=f"{basic_desc} for EuRoC MAV .csv's - {lic}",
         parents=[shared_parser],
     )
     euroc_parser.add_argument(
@@ -248,7 +246,7 @@ def parser() -> argparse.ArgumentParser:
 
     bag_parser = sub_parsers.add_parser(
         "bag",
-        description="%s for ROS bag files - %s" % (basic_desc, lic),
+        description=f"{basic_desc} for ROS bag files - {lic}",
         parents=[shared_parser],
     )
     bag_parser.add_argument("bag", help="ROS bag file")
@@ -264,7 +262,7 @@ def parser() -> argparse.ArgumentParser:
     bag2_parser = sub_parsers.add_parser(
         "bag2",
         aliases=["mcap"],
-        description="%s for ROS2 bag / MCAP files - %s" % (basic_desc, lic),
+        description=f"{basic_desc} for ROS2 bag / MCAP files - {lic}",
         parents=[shared_parser],
     )
     bag2_parser.add_argument("bag", help="ROS2 bag file")

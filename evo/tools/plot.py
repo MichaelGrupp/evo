@@ -265,7 +265,7 @@ class PlotCollection:
             plt.show()
 
     def close(self) -> None:
-        for name, fig in self.figures.items():
+        for fig in self.figures.values():
             plt.close(fig)
 
     def export(self, file_path: str, confirm_overwrite: bool = True) -> None:
@@ -278,7 +278,7 @@ class PlotCollection:
             import matplotlib.backends.backend_pdf
 
             pdf = matplotlib.backends.backend_pdf.PdfPages(file_path)
-            for name, fig in self.figures.items():
+            for fig in self.figures.values():
                 pdf.savefig(fig)
             pdf.close()
             logger.info("Plots saved to " + file_path)
@@ -509,29 +509,40 @@ def colored_line_collection(
 ) -> LineCollection | art3d.LineCollection:
     if step > 1 and len(xyz) / step != len(colors):
         raise PlotException(
-            "color values don't have correct length: %d vs. %d"
-            % (len(xyz) / step, len(colors))
+            f"color values don't have correct length: {int(len(xyz) / step)}"
+            f" vs. {len(colors)}"
         )
     x_idx, y_idx, z_idx = plot_mode_to_idx(plot_mode)
     xs = [
         [x_1, x_2]
-        for x_1, x_2 in zip(xyz[:-1:step, x_idx], xyz[1::step, x_idx])
+        for x_1, x_2 in zip(
+            xyz[:-1:step, x_idx], xyz[1::step, x_idx], strict=True
+        )
     ]
     ys = [
         [x_1, x_2]
-        for x_1, x_2 in zip(xyz[:-1:step, y_idx], xyz[1::step, y_idx])
+        for x_1, x_2 in zip(
+            xyz[:-1:step, y_idx], xyz[1::step, y_idx], strict=True
+        )
     ]
     if plot_mode == PlotMode.xyz:
         zs = [
             [x_1, x_2]
-            for x_1, x_2 in zip(xyz[:-1:step, z_idx], xyz[1::step, z_idx])
+            for x_1, x_2 in zip(
+                xyz[:-1:step, z_idx], xyz[1::step, z_idx], strict=True
+            )
         ]
-        segs_3d = [list(zip(x, y, z)) for x, y, z in zip(xs, ys, zs)]
+        segs_3d = [
+            list(zip(x, y, z, strict=True))
+            for x, y, z in zip(xs, ys, zs, strict=True)
+        ]
         line_collection = art3d.Line3DCollection(
             segs_3d, colors=colors, alpha=alpha, linestyles=linestyles
         )
     else:
-        segs_2d = [list(zip(x, y)) for x, y in zip(xs, ys)]
+        segs_2d = [
+            list(zip(x, y, strict=True)) for x, y in zip(xs, ys, strict=True)
+        ]
         line_collection = LineCollection(
             segs_2d, colors=colors, alpha=alpha, linestyle=linestyles
         )
@@ -728,10 +739,11 @@ def traj_xyz(
         raise PlotException(f"{length_unit} is not a length unit")
 
     if isinstance(traj, trajectory.PoseTrajectory3D):
-        if start_timestamp:
-            x = traj.timestamps - start_timestamp
-        else:
-            x = traj.timestamps
+        x = (
+            traj.timestamps - start_timestamp
+            if start_timestamp
+            else traj.timestamps
+        )
         xlabel = "$t$ (s)"
     else:
         x = np.arange(0.0, len(traj.positions_xyz), dtype=float)
@@ -786,10 +798,11 @@ def traj_rpy(
         )
     angles = traj.get_orientations_euler(SETTINGS.euler_angle_sequence)
     if isinstance(traj, trajectory.PoseTrajectory3D):
-        if start_timestamp:
-            x = traj.timestamps - start_timestamp
-        else:
-            x = traj.timestamps
+        x = (
+            traj.timestamps - start_timestamp
+            if start_timestamp
+            else traj.timestamps
+        )
         xlabel = "$t$ (s)"
     else:
         x = np.arange(0.0, len(angles), dtype=float)
@@ -895,10 +908,9 @@ def trajectories(
 
     # helper function
     def draw(t, name=""):
-        if cmap_colors is None:
-            color = next(color_palette)
-        else:
-            color = next(cmap_colors)
+        color = (
+            next(color_palette) if cmap_colors is None else next(cmap_colors)
+        )
         if SETTINGS.plot_usetex:
             name = name.replace("_", "\\_")
         traj(
@@ -1032,7 +1044,7 @@ def ros_map(
         else None
     ),
     alpha: float = SETTINGS.ros_map_alpha_value,
-    viewport: Viewport = Viewport(SETTINGS.ros_map_viewport),
+    viewport: Viewport = Viewport(SETTINGS.ros_map_viewport),  # noqa: B008
 ) -> None:
     """
     Inserts an image of an 2D ROS map into the plot axis.
@@ -1164,7 +1176,7 @@ def map_tile(ax: Axes, crs: str, provider: str = SETTINGS.map_tile_provider):
     except ImportError as error:
         raise PlotException(
             f"contextily package is required for plotting map tiles: {error}"
-        )
+        ) from error
 
     if isinstance(provider, str):
         provider = contextily_helper.get_provider(provider_str=provider)

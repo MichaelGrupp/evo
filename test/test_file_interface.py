@@ -23,6 +23,7 @@ import io
 import os
 import tempfile
 import unittest
+from contextlib import suppress
 from pathlib import Path
 from unittest.mock import patch
 
@@ -33,14 +34,14 @@ from rosbags.rosbag2 import Reader as Rosbag2Reader, Writer as Rosbag2Writer
 import helpers
 import evo.core.lie_algebra as lie
 from evo.core.result import Result
-from evo.core.trajectory import PosePath3D, PoseTrajectory3D, merge
+from evo.core.trajectory import PosePath3D, PoseTrajectory3D
 from evo.tools import file_interface
 from evo.tools.settings import SETTINGS
 
 
 class MockFileTestCase(unittest.TestCase):
     def __init__(self, in_memory_buffer, *args, **kwargs):
-        super(MockFileTestCase, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.mock_file = in_memory_buffer
 
     @staticmethod
@@ -57,17 +58,15 @@ class MockFileTestCase(unittest.TestCase):
     @staticmethod
     def allow_import_error(test_method):
         def _decorator(self, *args, **kwargs):
-            try:
+            with suppress(ImportError):
                 test_method(self, *args, **kwargs)
-            except ImportError:
-                pass
 
         return _decorator
 
 
 class TestTumFile(MockFileTestCase):
     def __init__(self, *args, **kwargs):
-        super(TestTumFile, self).__init__(io.StringIO(), *args, **kwargs)
+        super().__init__(io.StringIO(), *args, **kwargs)
 
     @MockFileTestCase.run_and_clear
     def test_write_read_integrity(self):
@@ -124,7 +123,7 @@ class TestTumFile(MockFileTestCase):
 
 class TestKittiFile(MockFileTestCase):
     def __init__(self, *args, **kwargs):
-        super(TestKittiFile, self).__init__(io.StringIO(), *args, **kwargs)
+        super().__init__(io.StringIO(), *args, **kwargs)
 
     @MockFileTestCase.run_and_clear
     def test_write_read_integrity(self):
@@ -168,7 +167,7 @@ class TestKittiFile(MockFileTestCase):
 
 class TestBagFile(MockFileTestCase):
     def __init__(self, *args, **kwargs):
-        super(TestBagFile, self).__init__(io.BytesIO(), *args, **kwargs)
+        super().__init__(io.BytesIO(), *args, **kwargs)
 
     def _write_test_bag(
         self,
@@ -241,21 +240,21 @@ class TestBagFile(MockFileTestCase):
                 bag_path = Path(tmp) / "trajectory.bag"
                 traj_out = helpers.fake_trajectory(1000, 0.1)
                 self._write_test_bag(reader_t, bag_path, traj_out)
-                with reader_t(bag_path) as reader:
+                with (
+                    reader_t(bag_path) as reader,
                     # Mock a bag file with 0 messages for an advertised topic.
-                    with patch.object(
-                        reader, "messages", return_value=iter(())
-                    ):
-                        with self.assertRaisesRegex(
-                            file_interface.FileInterfaceException,
-                            "no messages for topic '/test' in bag",
-                        ):
-                            file_interface.read_bag_trajectory(reader, "/test")
+                    patch.object(reader, "messages", return_value=iter(())),
+                    self.assertRaisesRegex(
+                        file_interface.FileInterfaceException,
+                        "no messages for topic '/test' in bag",
+                    ),
+                ):
+                    file_interface.read_bag_trajectory(reader, "/test")
 
 
 class TestResultFile(MockFileTestCase):
     def __init__(self, *args, **kwargs):
-        super(TestResultFile, self).__init__(io.BytesIO(), *args, **kwargs)
+        super().__init__(io.BytesIO(), *args, **kwargs)
 
     @MockFileTestCase.run_and_clear
     def test_write_read_integrity(self):
@@ -321,23 +320,23 @@ class TestResultFile(MockFileTestCase):
 
 class TestHasUtf8Bom(unittest.TestCase):
     def test_no_bom(self):
-        tmp_file = tempfile.NamedTemporaryFile(delete=False)
-        with open(tmp_file.name, "w") as f:
-            f.write("foo")
-        self.assertFalse(file_interface.has_utf8_bom(tmp_file.name))
+        with tempfile.TemporaryDirectory() as tmp:
+            file_path = Path(tmp) / "no_bom.txt"
+            file_path.write_text("foo")
+            self.assertFalse(file_interface.has_utf8_bom(file_path))
 
     def test_with_bom(self):
-        tmp_file = tempfile.NamedTemporaryFile(delete=False)
-        with open(tmp_file.name, "wb") as f:
-            f.write(b"\xef\xbb\xbf")
-        self.assertTrue(file_interface.has_utf8_bom(tmp_file.name))
+        with tempfile.TemporaryDirectory() as tmp:
+            file_path = Path(tmp) / "bom.txt"
+            file_path.write_bytes(b"\xef\xbb\xbf")
+            self.assertTrue(file_interface.has_utf8_bom(file_path))
 
 
 class TestLoadTransform(unittest.TestCase):
     def test_json(self):
-        tmp_file = tempfile.NamedTemporaryFile(delete=False)
-        with open(tmp_file.name, "w") as f:
-            f.write(""" {
+        with tempfile.TemporaryDirectory() as tmp:
+            file_path = Path(tmp) / "transform.json"
+            file_path.write_text(""" {
                 "x": 1.0,
                 "y": 2.5,
                 "z": 3.0,
@@ -348,7 +347,7 @@ class TestLoadTransform(unittest.TestCase):
                 "scale": 0.5
             }
             """)
-        transform = file_interface.load_transform(tmp_file.name)
+            transform = file_interface.load_transform(file_path)
         self.assertTrue(lie.is_sim3(transform))
         self.assertTrue(np.allclose(transform[:3, :3], np.eye(3) * 0.5))
         self.assertTrue(np.allclose(transform[:3, 3], [1, 2.5, 3]))
@@ -358,19 +357,23 @@ class TestLoadTransform(unittest.TestCase):
         transform_out = lie.sim3(
             lie.random_so3(), np.random.random(3), np.random.random_sample()
         )
-        tmp_file = tempfile.NamedTemporaryFile(delete=False)
-        np.save(tmp_file.name, transform_out)
-        # np.save automatically adds ".npy" to the file name
-        transform_in = file_interface.load_transform(tmp_file.name + ".npy")
+        with tempfile.TemporaryDirectory() as tmp:
+            file_path = Path(tmp) / "transform"
+            np.save(file_path, transform_out)
+            # np.save automatically adds ".npy" to the file name
+            transform_in = file_interface.load_transform(
+                file_path.with_suffix(".npy")
+            )
         self.assertTrue(np.allclose(transform_out, transform_in))
 
     def test_txt(self):
         transform_out = lie.sim3(
             lie.random_so3(), np.random.random(3), np.random.random_sample()
         )
-        tmp_file = tempfile.NamedTemporaryFile(delete=False)
-        np.savetxt(tmp_file.name, transform_out)
-        transform_in = file_interface.load_transform(tmp_file.name)
+        with tempfile.TemporaryDirectory() as tmp:
+            file_path = Path(tmp) / "transform.txt"
+            np.savetxt(file_path, transform_out)
+            transform_in = file_interface.load_transform(file_path)
         self.assertTrue(np.allclose(transform_out, transform_in))
 
 

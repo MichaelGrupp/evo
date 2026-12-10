@@ -85,6 +85,20 @@ ignore_missing_imports = true
 files = ["evo/", "test/", "contrib/", "examples/"]
 exclude = ["test/tum_benchmark_tools/"]
 
+[tool.ruff]
+target-version = "py311"
+extend-exclude = ["evo/core/transformations.py", "test/tum_benchmark_tools/"]
+
+[tool.ruff.lint]
+# B: bugbear, E4/E7/E9: import/statement errors, F: Pyflakes,
+# RUF: Ruff-specific rules, SIM: simplifications,
+# TC: type-checking imports, UP: pyupgrade.
+# Rule reference: https://docs.astral.sh/ruff/rules/
+select = ["B", "E4", "E7", "E9", "F", "RUF", "SIM", "TC", "UP"]
+
+[tool.ruff.lint.flake8-type-checking]
+strict = true
+
 
 [tool.pixi.workspace]
 channels = ["https://prefix.dev/conda-forge"]
@@ -114,6 +128,7 @@ ros-lyrical-tf2-ros-py = ">=0.45.9,<0.46"
 
 [tool.pixi.tasks]
 fmt = "black ."
+lint = "ruff check evo/ examples/ test/"
 mypy = "mypy ."
 test = "pytest -sv"
 release = "sh .ci/release.sh"
@@ -125,3 +140,4 @@ black = ">=26.1.0,<27"
 pytest = ">=9.1.1,<10"
 ipython = ">=9.17.1,<10"
 hatch = ">=1.18.1,<2"
+ruff = ">=0.17.6,<0.18"

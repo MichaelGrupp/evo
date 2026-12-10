@@ -196,13 +196,13 @@ def set_config(config_path: PathStr, arg_list: Sequence[str]) -> None:
         config = json.load(config_file)
     max_idx = len(arg_list) - 1
     for i, arg in enumerate(arg_list):
-        if arg not in config.keys():
+        if arg not in config:
             continue
-        if i + 1 <= max_idx and arg_list[i + 1] not in config.keys():
+        if i + 1 <= max_idx and arg_list[i + 1] not in config:
             values: list[Any] = []
             for j in range(i + 1, max_idx + 1):
                 value = arg_list[j]
-                if value in config.keys():
+                if value in config:
                     break
                 if is_number(value):
                     if int(float(value)) - float(value) != 0:
@@ -305,15 +305,13 @@ def main() -> None:
     shared_parser.add_argument(
         "--no_color", help="don't color output", action="store_true"
     )
-    main_parser = argparse.ArgumentParser(
-        description="%s %s" % (basic_desc, lic)
-    )
+    main_parser = argparse.ArgumentParser(description=f"{basic_desc} {lic}")
     sub_parsers = main_parser.add_subparsers(dest="subcommand")
     sub_parsers.required = True
 
     show_parser = sub_parsers.add_parser(
         "show",
-        description="show configuration - %s" % lic,
+        description=f"show configuration - {lic}",
         parents=[shared_parser],
     )
     show_parser.add_argument(
@@ -379,7 +377,7 @@ def main() -> None:
 
     reset_parser = sub_parsers.add_parser(
         "reset",
-        description="reset package settings - %s" % lic,
+        description=f"reset package settings - {lic}",
         parents=[shared_parser],
     )
     reset_parser.add_argument(
@@ -402,9 +400,8 @@ def main() -> None:
     colorama.init()
 
     config = settings.DEFAULT_PATH
-    if hasattr(args, "config"):
-        if args.config:
-            config = args.config
+    if hasattr(args, "config") and args.config:
+        config = args.config
 
     if args.subcommand == "show":
         if args.params:

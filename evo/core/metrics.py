@@ -31,13 +31,15 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from evo import EvoException
-from evo.core import filters, trajectory
+from evo.core import filters
 from evo.core.result import Result
 from evo.core import lie_algebra as lie
 from evo.core.units import Unit, ANGLE_UNITS, LENGTH_UNITS, METER_SCALE_FACTORS
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
+
+    from evo.core import trajectory
 
     PathPair = tuple[trajectory.PosePath3D, trajectory.PosePath3D]
 
@@ -477,7 +479,7 @@ class APE(PE):
             self.E = [
                 self.ape_base(x_t, x_t_star)
                 for x_t, x_t_star in zip(
-                    traj_est.poses_se3, traj_ref.poses_se3
+                    traj_est.poses_se3, traj_ref.poses_se3, strict=True
                 )
             ]
         logger.debug(f"Compared {len(self.E)} absolute pose pairs.")

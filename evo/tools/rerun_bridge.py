@@ -5,6 +5,7 @@ Functions for easier sending of evo data to Rerun.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from itertools import pairwise
 from packaging import version
 from typing import TYPE_CHECKING
 
@@ -20,8 +21,9 @@ from evo.tools.settings import SETTINGS
 from evo.core.units import Unit, METER_SCALE_FACTORS
 
 # Shared visualization helpers, re-exported for external users.
-from evo.tools._plot_shared import color_cycle, PlotMode
+from evo.tools._plot_shared import color_cycle
 from evo.tools._plot_shared import get_color_generator as get_color_generator
+from evo.tools._plot_shared import PlotMode as PlotMode  # noqa: TC001
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -160,9 +162,7 @@ def send_line_strips(
     """
     Sends connections between trajectory poses as LineStrips3D to Rerun.
     """
-    strips = [
-        [a, b] for a, b in zip(traj.positions_xyz, traj.positions_xyz[1:])
-    ]
+    strips = [[a, b] for a, b in pairwise(traj.positions_xyz)]
 
     if isinstance(traj, PoseTrajectory3D):
         strip_timestamps = traj.timestamps[1:]
@@ -252,7 +252,10 @@ def send_correspondence_strips(
         raise ValueError("trajectories must be synced")
 
     correspondences = [
-        [p1, p2] for p1, p2 in zip(traj_1.positions_xyz, traj_2.positions_xyz)
+        [p1, p2]
+        for p1, p2 in zip(
+            traj_1.positions_xyz, traj_2.positions_xyz, strict=True
+        )
     ]
 
     if isinstance(traj_1, PoseTrajectory3D):
@@ -377,7 +380,7 @@ def send_xyz_position_scalars(
         traj.timestamps if isinstance(traj, PoseTrajectory3D) else None
     )
 
-    for label, entity, col in zip(labels, entities, range(3)):
+    for label, entity, col in zip(labels, entities, range(3), strict=True):
         send_scalars(
             entity_path=entity,
             scalars=traj.positions_xyz[:, col] * scale,
@@ -406,7 +409,7 @@ def send_rpy_scalars(
         traj.timestamps if isinstance(traj, PoseTrajectory3D) else None
     )
 
-    for label, entity, col in zip(labels, entities, range(3)):
+    for label, entity, col in zip(labels, entities, range(3), strict=True):
         send_scalars(
             entity_path=entity,
             scalars=np.rad2deg(angles[:, col]),

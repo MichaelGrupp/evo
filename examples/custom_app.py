@@ -2,12 +2,13 @@
 
 from pathlib import Path
 
+import matplotlib.pyplot as plt
+
+from evo.core import sync, metrics
+from evo.tools import file_interface, plot
+
 # The script assumes that it sits in the examples/ directory of the evo repo.
 TEST_DATA_DIR = Path(__file__).parent.parent / "test/data"
-
-print("loading required evo modules")
-from evo.core import sync, metrics
-from evo.tools import file_interface
 
 print("loading trajectories")
 traj_ref = file_interface.read_tum_trajectory_file(
@@ -27,10 +28,6 @@ ape_metric = metrics.APE(metrics.PoseRelation.translation_part)
 ape_metric.process_data(data)
 ape_statistics = ape_metric.get_all_statistics()
 print("mean:", ape_statistics["mean"])
-
-print("loading plot modules")
-from evo.tools import plot
-import matplotlib.pyplot as plt
 
 print("plotting")
 plot_collection = plot.PlotCollection("Example")
@@ -65,7 +62,7 @@ plot_collection.add_figure("traj (error)", fig_2)
 fig_3 = plt.figure(figsize=(8, 8))
 plot_mode = plot.PlotMode.xy
 ax = plot.prepare_axis(fig_3, plot_mode)
-speeds = list(traj_est.speeds) + [0]
+speeds = [*traj_est.speeds, 0]
 plot.traj(ax, plot_mode, traj_ref, "--", "gray", "reference")
 plot.traj_colormap(
     ax,

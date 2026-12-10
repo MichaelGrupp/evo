@@ -29,9 +29,10 @@ import numpy as np
 
 from evo import EvoException
 from evo.core.sync_method import SyncMethod
-from evo.core.trajectory import PoseTrajectory3D
 
 if TYPE_CHECKING:
+    from evo.core.trajectory import PoseTrajectory3D
+
     MatchingIndices = tuple[list[int], list[int]]
     TrajectoryPair = tuple[PoseTrajectory3D, PoseTrajectory3D]
 

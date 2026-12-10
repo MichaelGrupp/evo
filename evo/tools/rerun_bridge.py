@@ -16,9 +16,12 @@ import matplotlib.cm
 from matplotlib.colors import Normalize, rgb2hex
 
 from evo.core.trajectory import PoseTrajectory3D
-from evo.tools.plot import color_cycle, PlotMode
 from evo.tools.settings import SETTINGS
 from evo.core.units import Unit, METER_SCALE_FACTORS
+
+# Shared visualization helpers, re-exported for external users.
+from evo.tools._plot_shared import color_cycle, PlotMode
+from evo.tools._plot_shared import get_color_generator as get_color_generator
 
 if TYPE_CHECKING:
     from collections.abc import Sequence

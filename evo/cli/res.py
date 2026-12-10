@@ -315,7 +315,6 @@ def send_to_rerun(
         )
         sys.exit(1)
 
-    from evo.tools.plot import color_cycle
     from evo.tools import rerun_bridge as revo
 
     evo_app_name = "evo_res"
@@ -375,7 +374,7 @@ def send_to_rerun(
     )
 
     # Send error time series and statistics per result.
-    colors = color_cycle()
+    colors = revo.color_cycle()
     for i, key in enumerate(keys):
         color_rgba = colors[i % len(colors)]
         error_array = df.loc["np_arrays", "error_array"][key]

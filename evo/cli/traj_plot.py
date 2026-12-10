@@ -20,14 +20,10 @@ along with evo.  If not, see <http://www.gnu.org/licenses/>.
 
 from __future__ import annotations
 
-import itertools
 import logging
 from typing import TYPE_CHECKING
 
-import matplotlib.cm as cm
 import matplotlib.pyplot as plt
-import numpy as np
-import seaborn as sns
 
 from evo.core import trajectory
 from evo.core.metrics import Unit
@@ -44,28 +40,6 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 SEP = "-" * 80
-
-
-def get_color_generator(
-    num_trajectories: int,
-) -> Callable[[], tuple]:
-    """
-    Returns a callable that yields colors for trajectories.
-    Uses the configured multi_cmap colormap if set, otherwise falls back
-    to the seaborn color palette.
-    """
-    cmap_colors = None
-    if SETTINGS.plot_multi_cmap.lower() != "none":
-        cmap = getattr(cm, SETTINGS.plot_multi_cmap)
-        cmap_colors = iter(cmap(np.linspace(0, 1, num_trajectories)))
-    color_palette = itertools.cycle(sns.color_palette())
-
-    def get_color():
-        if cmap_colors is None:
-            return next(color_palette)
-        return tuple(next(cmap_colors))
-
-    return get_color
 
 
 def plot_trajectories(
@@ -164,7 +138,7 @@ def plot_trajectories(
             if isinstance(traj, PoseTrajectory3D)
         )
 
-    get_color = get_color_generator(len(bundle.trajectories))
+    get_color = plot.get_color_generator(len(bundle.trajectories))
 
     for name, traj in bundle.trajectories.items():
         color = get_color()

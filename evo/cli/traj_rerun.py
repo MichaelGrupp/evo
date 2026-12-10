@@ -37,11 +37,9 @@ except ImportError:
 
 from matplotlib.colors import to_rgba
 
-from evo.cli.traj_plot import get_color_generator
 from evo.core.trajectory import PoseTrajectory3D, TrajectoryException
 from evo.tools import pandas_bridge
 from evo.tools import rerun_bridge as revo
-from evo.tools.plot import PlotMode
 from evo.tools.settings import SETTINGS
 
 if TYPE_CHECKING:
@@ -84,9 +82,9 @@ def send_bundle_to_rerun(
     )
 
     send_blueprint(bundle, has_speed, args, to_compact_name)
-    revo.send_view_coordinates(PlotMode(args.plot_mode))
+    revo.send_view_coordinates(revo.PlotMode(args.plot_mode))
 
-    get_color = get_color_generator(len(bundle.trajectories))
+    get_color = revo.get_color_generator(len(bundle.trajectories))
 
     def to_rgba_color(rgb):
         return to_rgba(rgb, alpha=SETTINGS.plot_trajectory_alpha)

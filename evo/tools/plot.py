@@ -50,6 +50,10 @@ from evo.tools.settings import SETTINGS
 from evo.core import trajectory
 from evo.core.units import Unit, LENGTH_UNITS, METER_SCALE_FACTORS
 
+# Shared visualization helpers, re-exported for external users.
+from evo.tools._plot_shared import color_cycle, PlotMode
+from evo.tools._plot_shared import get_color_generator as get_color_generator
+
 if TYPE_CHECKING:
     from typing import Any
 
@@ -130,25 +134,6 @@ def apply_settings(settings: SettingsContainer = SETTINGS):
 
 
 apply_settings(SETTINGS)
-
-
-def color_cycle() -> list:
-    """
-    Returns the evo color cycle as a list of RGBA tuples,
-    based on the seaborn palette configured in SETTINGS.
-    """
-    return sns.color_palette(SETTINGS.plot_seaborn_palette)
-
-
-@unique
-class PlotMode(Enum):
-    xy = "xy"
-    xz = "xz"
-    yx = "yx"
-    yz = "yz"
-    zx = "zx"
-    zy = "zy"
-    xyz = "xyz"
 
 
 @unique

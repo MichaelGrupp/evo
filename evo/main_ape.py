@@ -18,13 +18,19 @@ You should have received a copy of the GNU General Public License
 along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
+from __future__ import annotations
+
 import logging
+from typing import TYPE_CHECKING
 
 import numpy as np
 
 from evo.core import lie_algebra, metrics
-from evo.core.result import Result
-from evo.core.trajectory import PosePath3D, PoseTrajectory3D, Plane
+from evo.core.trajectory import PoseTrajectory3D
+
+if TYPE_CHECKING:
+    from evo.core.result import Result
+    from evo.core.trajectory import PosePath3D, Plane
 
 logger = logging.getLogger(__name__)
 

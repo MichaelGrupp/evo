@@ -19,6 +19,8 @@ You should have received a copy of the GNU General Public License
 along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
+from __future__ import annotations
+
 import binascii
 import csv
 import io
@@ -27,6 +29,7 @@ import logging
 import os
 import zipfile
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 from rosbags.rosbag1 import Reader as Rosbag1Reader, Writer as Rosbag1Writer
@@ -40,7 +43,9 @@ import evo.core.transformations as tr
 from evo.core import result
 from evo.core.trajectory import PosePath3D, PoseTrajectory3D
 from evo.tools import user, tf_id
-from evo.tools._typing import PathStr, PathStrHandle
+
+if TYPE_CHECKING:
+    from evo.tools._typing import PathStr, PathStrHandle
 
 logger = logging.getLogger(__name__)
 

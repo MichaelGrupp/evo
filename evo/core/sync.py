@@ -19,8 +19,11 @@ You should have received a copy of the GNU General Public License
 along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
+from __future__ import annotations
+
 import copy
 import logging
+from typing import TYPE_CHECKING
 
 import numpy as np
 
@@ -28,15 +31,15 @@ from evo import EvoException
 from evo.core.sync_method import SyncMethod
 from evo.core.trajectory import PoseTrajectory3D
 
+if TYPE_CHECKING:
+    MatchingIndices = tuple[list[int], list[int]]
+    TrajectoryPair = tuple[PoseTrajectory3D, PoseTrajectory3D]
+
 logger = logging.getLogger(__name__)
 
 
 class SyncException(EvoException):
     pass
-
-
-MatchingIndices = tuple[list[int], list[int]]
-TrajectoryPair = tuple[PoseTrajectory3D, PoseTrajectory3D]
 
 
 def matching_time_indices(

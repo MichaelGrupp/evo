@@ -18,18 +18,27 @@ You should have received a copy of the GNU General Public License
 along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
-import argparse
+from __future__ import annotations
+
 import logging
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 
 from evo.core.filters import FilterException
 from evo.core.metrics import PoseRelation, Unit
-from evo.core.result import Result
-from evo.core.trajectory import PosePath3D, PoseTrajectory3D
+from evo.core.trajectory import PoseTrajectory3D
 from evo.tools.settings import SETTINGS
+
+if TYPE_CHECKING:
+    import argparse
+
+    from rerun.experimental import ViewerClient
+
+    from evo.core.result import Result
+    from evo.core.trajectory import PosePath3D
 
 logger = logging.getLogger(__name__)
 
@@ -368,7 +377,6 @@ def send_result_to_rerun(
     try:
         import pyarrow as pa
         import rerun as rr
-        from rerun.experimental import ViewerClient
     except ImportError:
         logging.getLogger(__name__).error(
             "Optional dependency rerun-sdk is not installed. "

@@ -19,13 +19,15 @@ You should have received a copy of the GNU General Public License
 along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
+from __future__ import annotations
+
 import dataclasses
 import logging
 import math
 import warnings
 from collections import defaultdict
 from typing import (
-    DefaultDict,
+    TYPE_CHECKING,
     Protocol,
     runtime_checkable,
 )
@@ -36,13 +38,15 @@ from geometry_msgs.msg import TransformStamped
 from rosbags.rosbag1 import Reader as Rosbag1Reader
 from rosbags.rosbag2 import Reader as Rosbag2Reader
 from rosbags.typesys import get_typestore, get_types_from_msg, Stores
-from rosbags.typesys.store import Typestore
 
 from evo import EvoException
 from evo.core.trajectory import PoseTrajectory3D
 from evo.tools import tf_id
 from evo.tools.file_interface import _get_xyz_quat_from_transform_stamped
 from evo.tools.settings import SETTINGS
+
+if TYPE_CHECKING:
+    from rosbags.typesys.store import Typestore
 
 logger = logging.getLogger(__name__)
 
@@ -405,7 +409,7 @@ class TfCache(object):
         return trajectory
 
 
-__instance: DefaultDict[int, TfCache] = defaultdict(lambda: TfCache())
+__instance: defaultdict[int, TfCache] = defaultdict(lambda: TfCache())
 
 
 def instance(hash: int) -> TfCache:

@@ -18,13 +18,17 @@ You should have received a copy of the GNU General Public License
 along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
+from __future__ import annotations
+
 import enum
 import re
-
-from rosbags.rosbag1.reader import Reader as Rosbag1Reader
-from rosbags.rosbag2.reader import Reader as Rosbag2Reader
+from typing import TYPE_CHECKING
 
 from evo import EvoException
+
+if TYPE_CHECKING:
+    from rosbags.rosbag1.reader import Reader as Rosbag1Reader
+    from rosbags.rosbag2.reader import Reader as Rosbag2Reader
 
 ROS_NAME_REGEX = re.compile(r"[\/|a-z|A-Z][\/|_|0-9|a-z|A-Z]+")
 

@@ -18,8 +18,11 @@ You should have received a copy of the GNU General Public License
 along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
-import typing
-from pathlib import Path
+from typing import TYPE_CHECKING
 
-PathStr = Path | str
-PathStrHandle = PathStr | typing.IO[typing.AnyStr]
+if TYPE_CHECKING:
+    import typing
+    from pathlib import Path
+
+    PathStr = Path | str
+    PathStrHandle = PathStr | typing.IO[typing.AnyStr]

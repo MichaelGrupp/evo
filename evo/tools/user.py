@@ -18,10 +18,14 @@ You should have received a copy of the GNU General Public License
 along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
+from __future__ import annotations
+
 import os
 import logging
+from typing import TYPE_CHECKING
 
-from evo.tools._typing import PathStr
+if TYPE_CHECKING:
+    from evo.tools._typing import PathStr
 
 logger = logging.getLogger(__name__)
 

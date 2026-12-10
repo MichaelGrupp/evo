@@ -18,14 +18,19 @@ You should have received a copy of the GNU General Public License
 along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
+from __future__ import annotations
+
 import json
 import logging
-import typing
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from colorama import Fore
 
 from evo import EvoException, __version__
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 logger = logging.getLogger(__name__)
 
@@ -91,7 +96,7 @@ def write_to_json_file(json_path: Path, dictionary: dict) -> None:
 
 def reset(
     destination: Path = DEFAULT_PATH,
-    parameter_subset: typing.Sequence | None = None,
+    parameter_subset: Sequence | None = None,
 ) -> None:
     from evo.tools.settings_template import DEFAULT_SETTINGS_DICT
 

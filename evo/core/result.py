@@ -19,13 +19,19 @@ You should have received a copy of the GNU General Public License
 along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
+from __future__ import annotations
+
 import copy
 import logging
-import typing
+from typing import TYPE_CHECKING
 
 import numpy as np
 from evo import EvoException
-from evo.core.trajectory import PosePath3D
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from evo.core.trajectory import PosePath3D
 
 logger = logging.getLogger(__name__)
 
@@ -89,7 +95,7 @@ class Result(object):
         self.trajectories[name] = traj
 
 
-def merge_results(results: typing.Sequence[Result]) -> Result:
+def merge_results(results: Sequence[Result]) -> Result:
     if not results or not all(isinstance(r, Result) for r in results):
         raise ValueError("no results to merge")
     if len(results) == 1:

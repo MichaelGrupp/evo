@@ -19,13 +19,14 @@ You should have received a copy of the GNU General Public License
 along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
+from __future__ import annotations
+
 import abc
 import itertools
 import logging
 import math
-import sys
-import typing
 from enum import Enum, unique
+from typing import TYPE_CHECKING
 
 import numpy as np
 
@@ -35,14 +36,12 @@ from evo.core.result import Result
 from evo.core import lie_algebra as lie
 from evo.core.units import Unit, ANGLE_UNITS, LENGTH_UNITS, METER_SCALE_FACTORS
 
-if sys.version_info[0] >= 3 and sys.version_info[1] >= 4:
-    ABC = abc.ABC
-else:
-    ABC = abc.ABCMeta("ABC", (), {})
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    PathPair = tuple[trajectory.PosePath3D, trajectory.PosePath3D]
 
 logger = logging.getLogger(__name__)
-
-PathPair = tuple[trajectory.PosePath3D, trajectory.PosePath3D]
 
 
 class MetricsException(EvoException):
@@ -71,7 +70,7 @@ class PoseRelation(Enum):
     point_distance_error_ratio = "point distance error ratio"
 
 
-class Metric(ABC):
+class Metric(abc.ABC):
     @abc.abstractmethod
     def process_data(self, data):
         return
@@ -516,7 +515,7 @@ class APE(PE):
 
 
 def id_pairs_from_delta(
-    poses: typing.Sequence[np.ndarray],
+    poses: Sequence[np.ndarray],
     delta: float,
     delta_unit: Unit,
     rel_tol: float = 0.1,

@@ -19,9 +19,11 @@ You should have received a copy of the GNU General Public License
 along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
+from __future__ import annotations
+
 import logging
 import os
-import typing
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pandas as pd
@@ -31,10 +33,13 @@ from evo.core.trajectory import PosePath3D, PoseTrajectory3D
 from evo.tools import file_interface, user
 from evo.tools.settings import SETTINGS
 
-logger = logging.getLogger(__name__)
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
-PathOrTrajectory = PosePath3D | PoseTrajectory3D
-PathOrTrajectoryType = type[PathOrTrajectory]
+    PathOrTrajectory = PosePath3D | PoseTrajectory3D
+    PathOrTrajectoryType = type[PathOrTrajectory]
+
+logger = logging.getLogger(__name__)
 
 
 def trajectory_to_df(traj: PosePath3D) -> pd.DataFrame:
@@ -136,7 +141,7 @@ def save_df_as_table(
 
 
 def load_results_as_dataframe(
-    result_files: typing.Iterable[str],
+    result_files: Iterable[str],
     use_filenames: bool = False,
     merge: bool = False,
 ) -> pd.DataFrame:

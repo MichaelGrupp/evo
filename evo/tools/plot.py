@@ -19,13 +19,15 @@ You should have received a copy of the GNU General Public License
 along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
+from __future__ import annotations
+
 import copy
 import os
 import sys
 import collections.abc
 import itertools
 import logging
-import typing
+from typing import TYPE_CHECKING
 from enum import Enum, unique
 from pathlib import Path
 
@@ -38,22 +40,28 @@ import mpl_toolkits.mplot3d.art3d as art3d
 import seaborn as sns
 from mpl_toolkits.mplot3d import Axes3D
 from matplotlib.axes import Axes
-from matplotlib.figure import Figure
-from matplotlib.backend_bases import FigureCanvasBase
 from matplotlib.collections import LineCollection
 from matplotlib.ticker import FuncFormatter
 from matplotlib.transforms import Affine2D, Bbox
 
 from evo import EvoException
 from evo.tools import user
-from evo.tools._typing import PathStr
-from evo.tools.settings import SETTINGS, SettingsContainer
+from evo.tools.settings import SETTINGS
 from evo.core import trajectory
 from evo.core.units import Unit, LENGTH_UNITS, METER_SCALE_FACTORS
 
-logger = logging.getLogger(__name__)
+if TYPE_CHECKING:
+    from typing import Any
 
-ListOrArray = typing.Sequence[float] | np.ndarray
+    from matplotlib.figure import Figure
+    from matplotlib.backend_bases import FigureCanvasBase
+
+    from evo.tools._typing import PathStr
+    from evo.tools.settings import SettingsContainer
+
+    FloatSequenceOrArray = collections.abc.Sequence[float] | np.ndarray
+
+logger = logging.getLogger(__name__)
 
 
 class PlotException(EvoException):
@@ -156,7 +164,7 @@ class PlotCollection:
         self.figures: dict[str, Figure] = {}
         # hack to avoid premature garbage collection when serializing with Qt
         # initialized later in tabbed_{qt, tk}_window
-        self.root_window: typing.Any | None = None
+        self.root_window: Any | None = None
 
     def __str__(self) -> str:
         return self.title + " (" + str(len(self.figures)) + " figure(s))"
@@ -548,7 +556,7 @@ def colored_line_collection(
 def traj_colormap(
     ax: Axes,
     traj: trajectory.PosePath3D,
-    array: ListOrArray,
+    array: FloatSequenceOrArray,
     plot_mode: PlotMode,
     min_map: float,
     max_map: float,
@@ -862,7 +870,7 @@ def trajectories(
     fig_or_ax: Figure | Axes,
     trajectories: (
         trajectory.PosePath3D
-        | typing.Sequence[trajectory.PosePath3D]
+        | collections.abc.Sequence[trajectory.PosePath3D]
         | dict[str, trajectory.PosePath3D]
     ),
     plot_mode=PlotMode.xy,
@@ -930,8 +938,8 @@ def trajectories(
 
 def error_array(
     ax: Axes,
-    err_array: ListOrArray,
-    x_array: ListOrArray | None = None,
+    err_array: FloatSequenceOrArray,
+    x_array: FloatSequenceOrArray | None = None,
     statistics: dict[str, float] | None = None,
     threshold: float | None = None,
     cumulative: bool = False,

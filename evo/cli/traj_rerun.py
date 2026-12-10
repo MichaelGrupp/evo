@@ -18,16 +18,16 @@ You should have received a copy of the GNU General Public License
 along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
-import argparse
+from __future__ import annotations
+
 import logging
 import sys
-from typing import Callable
+from typing import TYPE_CHECKING
 
 try:
     import pyarrow as pa
     import rerun as rr
     import rerun.blueprint as rrb
-    from rerun.experimental import ViewerClient
 except ImportError:
     logging.getLogger(__name__).error(
         "Optional dependency rerun-sdk is not installed. "
@@ -39,11 +39,18 @@ from matplotlib.colors import to_rgba
 
 from evo.cli.traj_plot import get_color_generator
 from evo.core.trajectory import PoseTrajectory3D, TrajectoryException
-from evo.core.trajectory_bundle import TrajectoryBundle
 from evo.tools import pandas_bridge
 from evo.tools import rerun_bridge as revo
 from evo.tools.plot import PlotMode
 from evo.tools.settings import SETTINGS
+
+if TYPE_CHECKING:
+    import argparse
+    from collections.abc import Callable
+
+    from rerun.experimental import ViewerClient
+
+    from evo.core.trajectory_bundle import TrajectoryBundle
 
 logger = logging.getLogger(__name__)
 

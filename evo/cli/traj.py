@@ -18,12 +18,14 @@ You should have received a copy of the GNU General Public License
 along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
-import argparse
+from __future__ import annotations
+
 import datetime
 import logging
 import pprint
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from natsort import natsorted
 
@@ -34,6 +36,9 @@ from evo.core.trajectory import Plane
 from evo.core.trajectory_bundle import TrajectoryBundle
 from evo.tools import file_interface, log
 from evo.tools.settings import SETTINGS
+
+if TYPE_CHECKING:
+    import argparse
 
 logger = logging.getLogger(__name__)
 

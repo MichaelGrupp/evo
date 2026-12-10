@@ -10,7 +10,9 @@ to replay and visualize that data over time.
 - https://github.com/rerun-io/rerun
 """
 
-from typing import Tuple
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 from pathlib import Path
 
 import rerun as rr
@@ -18,10 +20,12 @@ import rerun.blueprint as rrb
 
 from matplotlib.colors import to_rgba
 
-from evo.core.trajectory import PoseTrajectory3D
 from evo.core import metrics, sync
 from evo.tools import file_interface
 from evo.tools import rerun_bridge as revo
+
+if TYPE_CHECKING:
+    from evo.core.trajectory import PoseTrajectory3D
 
 # The script assumes that it sits in the examples/rerun_example directory of the evo repo.
 TEST_DATA_DIR = Path(__file__).parent.parent.parent / "test/data"
@@ -35,7 +39,7 @@ CORRESPONDENCE_STRIP_RADIUS = POINT_RADIUS / 2
 AXIS_LENGTH = 0.1
 
 
-def example_data() -> Tuple[PoseTrajectory3D, PoseTrajectory3D, metrics.APE]:
+def example_data() -> tuple[PoseTrajectory3D, PoseTrajectory3D, metrics.APE]:
     """
     Load some example trajectories and compute a metric.
     """

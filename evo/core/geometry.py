@@ -18,16 +18,20 @@ You should have received a copy of the GNU General Public License
 along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import numpy as np
 
 from evo import EvoException
 
+if TYPE_CHECKING:
+    UmeyamaResult = tuple[np.ndarray, np.ndarray, float]
+
 
 class GeometryException(EvoException):
     pass
-
-
-UmeyamaResult = tuple[np.ndarray, np.ndarray, float]
 
 
 def umeyama_alignment(

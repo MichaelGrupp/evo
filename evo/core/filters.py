@@ -18,14 +18,21 @@ You should have received a copy of the GNU General Public License
 along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
+from __future__ import annotations
+
 import logging
-import typing
+from typing import TYPE_CHECKING
 
 import numpy as np
 
 from evo import EvoException
 from evo.core import geometry
 from evo.core import lie_algebra as lie
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    IdPairs = list[tuple[int, int]]
 
 logger = logging.getLogger(__name__)
 
@@ -34,11 +41,8 @@ class FilterException(EvoException):
     pass
 
 
-IdPairs = list[tuple[int, int]]
-
-
 def filter_pairs_by_index(
-    poses: typing.Sequence[np.ndarray], delta: int, all_pairs: bool = False
+    poses: Sequence[np.ndarray], delta: int, all_pairs: bool = False
 ) -> IdPairs:
     """
     filters pairs in a list of SE(3) poses by their index distance
@@ -59,7 +63,7 @@ def filter_pairs_by_index(
 
 
 def filter_pairs_by_path(
-    poses: typing.Sequence[np.ndarray],
+    poses: Sequence[np.ndarray],
     delta: float,
     tol: float = 0.0,
     all_pairs: bool = False,
@@ -107,7 +111,7 @@ def filter_pairs_by_path(
 
 
 def filter_pairs_by_angle(
-    poses: typing.Sequence[np.ndarray],
+    poses: Sequence[np.ndarray],
     delta: float,
     tol: float = 0.0,
     degrees: bool = False,
@@ -186,7 +190,7 @@ def filter_pairs_by_angle(
 
 
 def filter_by_motion(
-    poses: typing.Sequence[np.ndarray],
+    poses: Sequence[np.ndarray],
     distance_threshold: float,
     angle_threshold: float,
     degrees: bool = False,

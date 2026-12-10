@@ -18,14 +18,21 @@ You should have received a copy of the GNU General Public License
 along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
-import argparse
+from __future__ import annotations
+
 import logging
 import sys
+from typing import TYPE_CHECKING
 
 import pandas as pd
 
 from evo.tools import log, user, pandas_bridge
 from evo.tools.settings import SETTINGS
+
+if TYPE_CHECKING:
+    import argparse
+
+    from rerun.experimental import ViewerClient
 
 logger = logging.getLogger(__name__)
 
@@ -301,7 +308,6 @@ def send_to_rerun(
         import pyarrow as pa
         import rerun as rr
         import rerun.blueprint as rrb
-        from rerun.experimental import ViewerClient
     except ImportError:
         logger.error(
             "Optional dependency rerun-sdk is not installed. "

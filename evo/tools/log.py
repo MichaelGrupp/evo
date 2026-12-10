@@ -19,14 +19,19 @@ You should have received a copy of the GNU General Public License
 along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
+from __future__ import annotations
+
 import logging
 import sys
+from typing import TYPE_CHECKING
 
 import colorama
 from colorama import Fore
 
 from evo.tools.settings import SETTINGS, GLOBAL_LOGFILE_PATH
-from evo.tools._typing import PathStr
+
+if TYPE_CHECKING:
+    from evo.tools._typing import PathStr
 
 colorama.init()
 

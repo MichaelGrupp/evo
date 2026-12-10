@@ -18,19 +18,22 @@ You should have received a copy of the GNU General Public License
 along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
-import logging
-from typing import Callable, Dict, Optional, Sequence, cast
+from __future__ import annotations
 
-import numpy as np
+import logging
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, cast
 
 from evo import EvoException
 from evo.core.sync import SyncMethod
-from evo.core.trajectory import (
-    Plane,
-    PosePath3D,
-    PoseTrajectory3D,
-    merge,
-)
+from evo.core.trajectory import PoseTrajectory3D, merge
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    import numpy as np
+
+    from evo.core.trajectory import Plane, PosePath3D
 
 logger = logging.getLogger(__name__)
 
@@ -47,23 +50,23 @@ class TrajectoryBundle:
 
     def __init__(
         self,
-        trajectories: Optional[Dict[str, PosePath3D]] = None,
-        ref_traj: Optional[PosePath3D] = None,
+        trajectories: dict[str, PosePath3D] | None = None,
+        ref_traj: PosePath3D | None = None,
     ):
-        self.trajectories: Dict[str, PosePath3D] = trajectories or {}
+        self.trajectories: dict[str, PosePath3D] = trajectories or {}
         self.ref_traj = ref_traj
         self.synced = False
-        self.synced_refs: Dict[str, PosePath3D] = {}
+        self.synced_refs: dict[str, PosePath3D] = {}
 
     def all_trajectories(
         self,
-        name_transform: Optional[Callable[[str], str]] = None,
-    ) -> Dict[str, PosePath3D]:
+        name_transform: Callable[[str], str] | None = None,
+    ) -> dict[str, PosePath3D]:
         """
         :param name_transform: optional function to transform trajectory names
         :return: all trajectories including reference (keyed as "reference")
         """
-        result: Dict[str, PosePath3D] = {}
+        result: dict[str, PosePath3D] = {}
         if self.ref_traj:
             result["reference"] = self.ref_traj
         for name, traj in self.trajectories.items():

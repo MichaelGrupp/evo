@@ -18,8 +18,10 @@ You should have received a copy of the GNU General Public License
 along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
-import argparse
+from __future__ import annotations
+
 import logging
+from typing import TYPE_CHECKING
 
 import evo.cli.common_ape_rpe as common
 from evo.core import metrics
@@ -28,6 +30,9 @@ from evo.core.trajectory import PoseTrajectory3D, Plane
 from evo.main_rpe import rpe
 from evo.tools import file_interface, log
 from evo.tools.settings import SETTINGS
+
+if TYPE_CHECKING:
+    import argparse
 
 logger = logging.getLogger(__name__)
 

@@ -2,22 +2,34 @@
 Functions for easier sending of evo data to Rerun.
 """
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 from packaging import version
-from typing import Sequence
+from typing import TYPE_CHECKING
 
 import rerun as rr
-from rerun.encodings import Float64ArrayLike, Float32ArrayLike, Rgba32ArrayLike
 from rerun.experimental import ViewerClient
 
 import numpy as np
 import matplotlib.cm
 from matplotlib.colors import Normalize, rgb2hex
 
-from evo.core.trajectory import PosePath3D, PoseTrajectory3D
+from evo.core.trajectory import PoseTrajectory3D
 from evo.tools.plot import color_cycle, PlotMode
 from evo.tools.settings import SETTINGS
 from evo.core.units import Unit, METER_SCALE_FACTORS
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from rerun.encodings import (
+        Float64ArrayLike,
+        Float32ArrayLike,
+        Rgba32ArrayLike,
+    )
+
+    from evo.core.trajectory import PosePath3D
 
 TIMELINE = "time"
 INDEX_TIMELINE = "index"

@@ -19,8 +19,10 @@ You should have received a copy of the GNU General Public License
 along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
+from __future__ import annotations
+
 import logging
-import typing
+from typing import TYPE_CHECKING
 from enum import Enum, unique
 from functools import cached_property
 
@@ -33,6 +35,9 @@ from evo.core import lie_algebra as lie
 from evo.core import filters
 from evo.core.pose_cache import PoseCache
 from evo.core.sync_method import SyncMethod
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 logger = logging.getLogger(__name__)
 
@@ -62,7 +67,7 @@ class PosePath3D(object):
         self,
         positions_xyz: np.ndarray | None = None,
         orientations_quat_wxyz: np.ndarray | None = None,
-        poses_se3: typing.Sequence[np.ndarray] | None = None,
+        poses_se3: Sequence[np.ndarray] | None = None,
         meta: dict | None = None,
         name: str | None = None,
     ):
@@ -142,7 +147,7 @@ class PosePath3D(object):
         )
 
     @property
-    def poses_se3(self) -> typing.Sequence[np.ndarray]:
+    def poses_se3(self) -> Sequence[np.ndarray]:
         return self._cache.poses_se3
 
     @property
@@ -302,7 +307,7 @@ class PosePath3D(object):
         self.transform(to_ref_origin)
         return to_ref_origin
 
-    def reduce_to_ids(self, ids: typing.Sequence[int] | np.ndarray) -> None:
+    def reduce_to_ids(self, ids: Sequence[int] | np.ndarray) -> None:
         """
         reduce the elements to the ones specified in ids
         :param ids: list of integer indices
@@ -349,9 +354,7 @@ class PosePath3D(object):
             return np.array([0, self.num_poses])
         return np.concatenate([[0], jumps[0] + 1, [self.num_poses]])
 
-    def split_distance_gaps(
-        self, dist: float
-    ) -> typing.Sequence["PosePath3D"]:
+    def split_distance_gaps(self, dist: float) -> Sequence[PosePath3D]:
         """
         Determines translation gaps in the path and splits it into multiple
         paths at the gaps.
@@ -426,7 +429,7 @@ class PoseTrajectory3D(PosePath3D, object):
         positions_xyz: np.ndarray | None = None,
         orientations_quat_wxyz: np.ndarray | None = None,
         timestamps: np.ndarray | None = None,
-        poses_se3: typing.Sequence[np.ndarray] | None = None,
+        poses_se3: Sequence[np.ndarray] | None = None,
         meta: dict | None = None,
         name: str | None = None,
     ):
@@ -479,7 +482,7 @@ class PoseTrajectory3D(PosePath3D, object):
             ]
         )
 
-    def reduce_to_ids(self, ids: typing.Sequence[int] | np.ndarray) -> None:
+    def reduce_to_ids(self, ids: Sequence[int] | np.ndarray) -> None:
         super(PoseTrajectory3D, self).reduce_to_ids(ids)
         self.timestamps = self.timestamps[ids]
 
@@ -603,9 +606,7 @@ class PoseTrajectory3D(PosePath3D, object):
             offset_2=offset_2,
         )
 
-    def split_time_gaps(
-        self, dt: float
-    ) -> typing.Sequence["PoseTrajectory3D"]:
+    def split_time_gaps(self, dt: float) -> Sequence[PoseTrajectory3D]:
         """
         Determines time gaps in the trajectory and splits it into multiple
         trajectories at the gaps.
@@ -626,9 +627,7 @@ class PoseTrajectory3D(PosePath3D, object):
             for i in range(len(gaps) - 1)
         ]
 
-    def split_distance_gaps(
-        self, dist: float
-    ) -> typing.Sequence["PoseTrajectory3D"]:
+    def split_distance_gaps(self, dist: float) -> Sequence[PoseTrajectory3D]:
         """
         Determines translation gaps in the path and splits it into multiple
         trajectories at the gaps.
@@ -646,9 +645,7 @@ class PoseTrajectory3D(PosePath3D, object):
             for i in range(len(jumps) - 1)
         ]
 
-    def split_speed_outliers(
-        self, v_max: float
-    ) -> typing.Sequence["PoseTrajectory3D"]:
+    def split_speed_outliers(self, v_max: float) -> Sequence[PoseTrajectory3D]:
         """
         Splits the trajectory into multiple trajectories at speed outliers.
         Can be used for example to handle jumps due to tracking loss.
@@ -753,7 +750,7 @@ def calc_speed(
     return float(np.linalg.norm(xyz_2 - xyz_1) / (t_2 - t_1))
 
 
-def merge(trajectories: typing.Sequence[PoseTrajectory3D]) -> PoseTrajectory3D:
+def merge(trajectories: Sequence[PoseTrajectory3D]) -> PoseTrajectory3D:
     """
     Merges multiple trajectories into a single, timestamp-sorted one.
     :param trajectories: list of PoseTrajectory3D objects

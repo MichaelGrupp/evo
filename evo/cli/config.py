@@ -19,13 +19,15 @@ You should have received a copy of the GNU General Public License
 along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
+from __future__ import annotations
+
 import argparse
 import difflib
 import json
 import logging
 import os
 import sys
-import typing
+from typing import TYPE_CHECKING
 
 import colorama
 from colorama import Style
@@ -33,9 +35,14 @@ from pygments import highlight, lexers, formatters
 
 from evo import EvoException
 from evo.tools import log, user, settings
-from evo.tools._typing import PathStr
 from evo.tools.settings_template import DEFAULT_SETTINGS_DICT_DOC
 from evo.tools.settings_template import DEFAULT_SETTINGS_DICT
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Sequence
+    from typing import Any
+
+    from evo.tools._typing import PathStr
 
 logger = logging.getLogger(__name__)
 
@@ -76,7 +83,7 @@ def show_diff(before: dict, after: dict, colored: bool = True) -> None:
 def log_info_dict_json(
     data: dict,
     colored: bool = True,
-    parameter_subset: typing.Sequence[str] | None = None,
+    parameter_subset: Sequence[str] | None = None,
 ) -> None:
     if parameter_subset is not None:
         data = {
@@ -99,14 +106,14 @@ def log_info_dict_json(
 def show(
     config_path: PathStr,
     colored: bool = True,
-    parameter_subset: typing.Sequence[str] | None = None,
+    parameter_subset: Sequence[str] | None = None,
 ) -> None:
     with open(config_path) as config_file:
         log_info_dict_json(json.load(config_file), colored, parameter_subset)
 
 
 def match_parameters(
-    patterns: typing.Sequence[str], available: typing.Iterable[str]
+    patterns: Sequence[str], available: Iterable[str]
 ) -> list[str]:
     """Resolve exact names or partial parameter-name prefixes."""
     available = list(available)
@@ -150,7 +157,7 @@ def is_flag(token: str) -> bool:
     return token.startswith("-") and not is_number(token)
 
 
-def finalize_values(config: dict, key: str, values: list[str]) -> typing.Any:
+def finalize_values(config: dict, key: str, values: list[str]) -> Any:
     """
     Turns parsed values into final value(s) for the config at the given key,
     e.g. based on the previous type of that parameter or other constraints.
@@ -184,7 +191,7 @@ def finalize_values(config: dict, key: str, values: list[str]) -> typing.Any:
     return values
 
 
-def set_config(config_path: PathStr, arg_list: typing.Sequence[str]) -> None:
+def set_config(config_path: PathStr, arg_list: Sequence[str]) -> None:
     with open(config_path) as config_file:
         config = json.load(config_file)
     max_idx = len(arg_list) - 1
@@ -192,7 +199,7 @@ def set_config(config_path: PathStr, arg_list: typing.Sequence[str]) -> None:
         if arg not in config.keys():
             continue
         if i + 1 <= max_idx and arg_list[i + 1] not in config.keys():
-            values: list[typing.Any] = []
+            values: list[Any] = []
             for j in range(i + 1, max_idx + 1):
                 value = arg_list[j]
                 if value in config.keys():
@@ -216,8 +223,8 @@ def set_config(config_path: PathStr, arg_list: typing.Sequence[str]) -> None:
         config_file.write(json.dumps(config, indent=4, sort_keys=True))
 
 
-def generate(arg_list: typing.Sequence[str]) -> dict[str, typing.Any]:
-    data: dict[str, typing.Any] = {}
+def generate(arg_list: Sequence[str]) -> dict[str, Any]:
+    data: dict[str, Any] = {}
     max_idx = len(arg_list) - 1
     for i, arg in enumerate(arg_list):
         if is_flag(arg):
@@ -227,7 +234,7 @@ def generate(arg_list: typing.Sequence[str]) -> dict[str, typing.Any]:
             ) or i + 1 > max_idx:
                 data[arg] = True  # just a boolean flag
             else:
-                values: list[typing.Any] = []
+                values: list[Any] = []
                 for j in range(i + 1, max_idx + 1):
                     value = arg_list[j]
                     if is_flag(value):

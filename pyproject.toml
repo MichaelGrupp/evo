@@ -141,7 +141,7 @@ ros-lyrical-tf2-ros = ">=0.45.9,<0.46"
 ros-lyrical-tf2-ros-py = ">=0.45.9,<0.46"
 
 [tool.pixi.tasks]
-fmt = "black ."
+fmt = "ruff check --select I --fix evo/ examples/ test/ && black ."
 lint = "ruff check evo/ examples/ test/"
 mypy = "mypy ."
 test = "pytest -sv"

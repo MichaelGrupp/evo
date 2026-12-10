@@ -28,7 +28,7 @@ from typing import TYPE_CHECKING
 import colorama
 from colorama import Fore
 
-from evo.tools.settings import SETTINGS, GLOBAL_LOGFILE_PATH
+from evo.tools.settings import GLOBAL_LOGFILE_PATH, SETTINGS
 
 if TYPE_CHECKING:
     from evo.tools._typing import PathStr

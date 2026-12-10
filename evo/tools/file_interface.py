@@ -32,17 +32,19 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import numpy as np
-from rosbags.rosbag1 import Reader as Rosbag1Reader, Writer as Rosbag1Writer
-from rosbags.rosbag2 import Reader as Rosbag2Reader, Writer as Rosbag2Writer
+from rosbags.rosbag1 import Reader as Rosbag1Reader
+from rosbags.rosbag1 import Writer as Rosbag1Writer
+from rosbags.rosbag2 import Reader as Rosbag2Reader
 from rosbags.rosbag2 import StoragePlugin
-from rosbags.typesys import get_typestore, Stores
+from rosbags.rosbag2 import Writer as Rosbag2Writer
+from rosbags.typesys import Stores, get_typestore
 
-from evo import EvoException
 import evo.core.lie_algebra as lie
 import evo.core.transformations as tr
+from evo import EvoException
 from evo.core import result
 from evo.core.trajectory import PosePath3D, PoseTrajectory3D
-from evo.tools import user, tf_id
+from evo.tools import tf_id, user
 
 if TYPE_CHECKING:
     from evo.tools._typing import PathStr, PathStrHandle

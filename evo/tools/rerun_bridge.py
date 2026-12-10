@@ -6,31 +6,30 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from itertools import pairwise
-from packaging import version
 from typing import TYPE_CHECKING
 
+import matplotlib.cm
+import numpy as np
 import rerun as rr
+from matplotlib.colors import Normalize, rgb2hex
+from packaging import version
 from rerun.experimental import ViewerClient
 
-import numpy as np
-import matplotlib.cm
-from matplotlib.colors import Normalize, rgb2hex
-
 from evo.core.trajectory import PoseTrajectory3D
+from evo.core.units import METER_SCALE_FACTORS, Unit
 from evo.tools.settings import SETTINGS
-from evo.core.units import Unit, METER_SCALE_FACTORS
 
 # Shared visualization helpers, re-exported for external users.
+from evo.tools._plot_shared import PlotMode as PlotMode  # noqa: TC002
 from evo.tools._plot_shared import color_cycle
 from evo.tools._plot_shared import get_color_generator as get_color_generator
-from evo.tools._plot_shared import PlotMode as PlotMode  # noqa: TC001
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from rerun.encodings import (
-        Float64ArrayLike,
         Float32ArrayLike,
+        Float64ArrayLike,
         Rgba32ArrayLike,
     )
 

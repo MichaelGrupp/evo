@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
-import os
 import glob
+import os
 import shutil
 import subprocess as sp
 from itertools import chain

@@ -21,6 +21,7 @@ along with evo.  If not, see <http://www.gnu.org/licenses/>.
 import unittest
 
 import helpers
+
 from evo.core import trajectory
 from evo.tools import pandas_bridge
 

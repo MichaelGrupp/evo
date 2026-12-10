@@ -23,11 +23,11 @@ import copy
 import logging
 from pathlib import Path
 
-import evo.core.lie_algebra as lie
-from evo.tools import plot, file_interface, log
-
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
+
+import evo.core.lie_algebra as lie
+from evo.tools import file_interface, log, plot
 
 logger = logging.getLogger("evo")
 log.configure_logging(verbose=True)

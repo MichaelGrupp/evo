@@ -32,9 +32,9 @@ import numpy as np
 
 from evo import EvoException
 from evo.core import filters
-from evo.core.result import Result
 from evo.core import lie_algebra as lie
-from evo.core.units import Unit, ANGLE_UNITS, LENGTH_UNITS, METER_SCALE_FACTORS
+from evo.core.result import Result
+from evo.core.units import ANGLE_UNITS, LENGTH_UNITS, METER_SCALE_FACTORS, Unit
 
 if TYPE_CHECKING:
     from collections.abc import Sequence

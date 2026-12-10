@@ -87,14 +87,28 @@ exclude = ["test/tum_benchmark_tools/"]
 
 [tool.ruff]
 target-version = "py311"
+line-length = 79
 extend-exclude = ["evo/core/transformations.py", "test/tum_benchmark_tools/"]
 
 [tool.ruff.lint]
-# B: bugbear, E4/E7/E9: import/statement errors, F: Pyflakes,
+# B: bugbear, E4/E7/E9: import/statement errors, F: Pyflakes, I: import sorting,
 # RUF: Ruff-specific rules, SIM: simplifications,
 # TC: type-checking imports, UP: pyupgrade.
 # Rule reference: https://docs.astral.sh/ruff/rules/
-select = ["B", "E4", "E7", "E9", "F", "RUF", "SIM", "TC", "UP"]
+select = ["B", "E4", "E7", "E9", "F", "I", "RUF", "SIM", "TC", "UP"]
+
+[tool.ruff.lint.isort]
+section-order = [
+    "future",
+    "standard-library",
+    "third-party",
+    "first-party",
+    "local-folder",
+    "private",
+]
+
+[tool.ruff.lint.isort.sections]
+private = ["evo._*", "evo.*._*"]
 
 [tool.ruff.lint.flake8-type-checking]
 strict = true

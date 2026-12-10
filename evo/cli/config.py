@@ -31,12 +31,14 @@ from typing import TYPE_CHECKING
 
 import colorama
 from colorama import Style
-from pygments import highlight, lexers, formatters
+from pygments import formatters, highlight, lexers
 
 from evo import EvoException
-from evo.tools import log, user, settings
-from evo.tools.settings_template import DEFAULT_SETTINGS_DICT_DOC
-from evo.tools.settings_template import DEFAULT_SETTINGS_DICT
+from evo.tools import log, settings, user
+from evo.tools.settings_template import (
+    DEFAULT_SETTINGS_DICT,
+    DEFAULT_SETTINGS_DICT_DOC,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence

@@ -26,7 +26,7 @@ from typing import TYPE_CHECKING
 
 import pandas as pd
 
-from evo.tools import log, user, pandas_bridge
+from evo.tools import log, pandas_bridge, user
 from evo.tools.settings import SETTINGS
 
 if TYPE_CHECKING:
@@ -187,10 +187,12 @@ def run(args: argparse.Namespace) -> None:
                 "raw value plot might not be correctly aligned"
             )
 
-        from evo.tools import plot
+        import math
+
         import matplotlib.pyplot as plt
         import seaborn as sns
-        import math
+
+        from evo.tools import plot
 
         # use default plot settings
         figsize = (SETTINGS.plot_figsize[0], SETTINGS.plot_figsize[1])

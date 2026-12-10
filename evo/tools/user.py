@@ -20,8 +20,8 @@ along with evo.  If not, see <http://www.gnu.org/licenses/>.
 
 from __future__ import annotations
 
-import os
 import logging
+import os
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:

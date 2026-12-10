@@ -18,8 +18,8 @@ You should have received a copy of the GNU General Public License
 along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
-import os
 import importlib.util
+import os
 import sys
 
 

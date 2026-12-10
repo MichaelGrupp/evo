@@ -178,11 +178,11 @@ def plot_result(
     traj_est: PosePath3D,
     traj_ref_full: PosePath3D | None = None,
 ) -> None:
-    from evo.tools import plot
-    from evo.tools.settings import SETTINGS
-
     import matplotlib.pyplot as plt
     import numpy as np
+
+    from evo.tools import plot
+    from evo.tools.settings import SETTINGS
 
     logger.debug(SEP)
     logger.debug("Plotting results... ")
@@ -386,8 +386,8 @@ def send_result_to_rerun(
 
     from matplotlib.colors import to_rgba
 
-    from evo.tools import rerun_bridge as revo
     from evo.tools import pandas_bridge
+    from evo.tools import rerun_bridge as revo
     from evo.tools.rerun_bridge import mapped_colors
 
     logger.debug(SEP)

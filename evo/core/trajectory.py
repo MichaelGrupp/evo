@@ -22,18 +22,18 @@ along with evo.  If not, see <http://www.gnu.org/licenses/>.
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING
 from enum import Enum, unique
 from functools import cached_property
 from itertools import pairwise
+from typing import TYPE_CHECKING
 
 import numpy as np
 
-from evo import EvoException
-import evo.core.transformations as tr
 import evo.core.geometry as geometry
-from evo.core import lie_algebra as lie
+import evo.core.transformations as tr
+from evo import EvoException
 from evo.core import filters
+from evo.core import lie_algebra as lie
 from evo.core.pose_cache import PoseCache
 from evo.core.sync_method import SyncMethod
 

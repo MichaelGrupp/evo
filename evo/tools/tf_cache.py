@@ -37,7 +37,7 @@ import tf2_py
 from geometry_msgs.msg import TransformStamped
 from rosbags.rosbag1 import Reader as Rosbag1Reader
 from rosbags.rosbag2 import Reader as Rosbag2Reader
-from rosbags.typesys import get_typestore, get_types_from_msg, Stores
+from rosbags.typesys import Stores, get_types_from_msg, get_typestore
 
 from evo import EvoException
 from evo.core.trajectory import PoseTrajectory3D
@@ -377,15 +377,15 @@ class TfCache:
             _start_time: TimeSpec = self.cache[CacheKey(reader, topic)]
 
             if hasattr(latest_time, "nsecs"):
-                from rospy import Time, Duration
+                from rospy import Duration, Time
 
                 start_time = Time(_start_time.sec, _start_time.nanosec)
                 step = Duration.from_sec(
                     1.0 / SETTINGS.tf_cache_lookup_frequency
                 )
             else:
-                from rclpy.time import Time
                 from rclpy.duration import Duration
+                from rclpy.time import Time
 
                 start_time = Time(
                     seconds=_start_time.sec, nanoseconds=_start_time.nanosec

@@ -19,19 +19,18 @@ You should have received a copy of the GNU General Public License
 along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
-import unittest
 import copy
-
-import numpy as np
+import unittest
 
 import helpers
-from evo.core import sync
-from evo.core import trajectory
-from evo.core import transformations as tr
+import numpy as np
+
 from evo.core import lie_algebra as lie
-from evo.core.trajectory import PosePath3D, PoseTrajectory3D
+from evo.core import sync, trajectory
+from evo.core import transformations as tr
 from evo.core.geometry import GeometryException
 from evo.core.pose_cache import PoseCacheException
+from evo.core.trajectory import PosePath3D, PoseTrajectory3D
 
 
 class TestPosePath3D(unittest.TestCase):

@@ -12,12 +12,11 @@ to replay and visualize that data over time.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import rerun as rr
 import rerun.blueprint as rrb
-
 from matplotlib.colors import to_rgba
 
 from evo.core import metrics, sync

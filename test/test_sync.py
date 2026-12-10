@@ -21,9 +21,9 @@ along with evo.  If not, see <http://www.gnu.org/licenses/>.
 
 import unittest
 
+import helpers
 import numpy as np
 
-import helpers
 from evo.core import sync
 
 

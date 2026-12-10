@@ -22,9 +22,9 @@ along with evo.  If not, see <http://www.gnu.org/licenses/>.
 import copy
 import unittest
 
+import helpers
 import numpy as np
 
-import helpers
 from evo.core.sync import SyncMethod
 from evo.core.trajectory import Plane
 from evo.core.trajectory_bundle import (

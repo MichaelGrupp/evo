@@ -4,7 +4,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
-from evo.core import sync, metrics
+from evo.core import metrics, sync
 from evo.tools import file_interface, plot
 
 # The script assumes that it sits in the examples/ directory of the evo repo.

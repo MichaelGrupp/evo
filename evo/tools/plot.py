@@ -21,47 +21,48 @@ along with evo.  If not, see <http://www.gnu.org/licenses/>.
 
 from __future__ import annotations
 
-import copy
-import os
-import sys
 import collections.abc
+import copy
 import itertools
 import logging
-from typing import TYPE_CHECKING
+import os
+import sys
 from enum import Enum, unique
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-import numpy as np
 import matplotlib as mpl
-from packaging import version
 import matplotlib.cm as cm
 import matplotlib.pyplot as plt
 import mpl_toolkits.mplot3d.art3d as art3d
+import numpy as np
 import seaborn as sns
-from mpl_toolkits.mplot3d import Axes3D
 from matplotlib.axes import Axes
 from matplotlib.collections import LineCollection
 from matplotlib.ticker import FuncFormatter
 from matplotlib.transforms import Affine2D, Bbox
+from mpl_toolkits.mplot3d import Axes3D
+from packaging import version
 
 from evo import EvoException
+from evo.core import trajectory
+from evo.core.units import LENGTH_UNITS, METER_SCALE_FACTORS, Unit
 from evo.tools import user
 from evo.tools.settings import SETTINGS
-from evo.core import trajectory
-from evo.core.units import Unit, LENGTH_UNITS, METER_SCALE_FACTORS
 
 # Shared visualization helpers, re-exported for external users.
-from evo.tools._plot_shared import color_cycle, PlotMode
+from evo.tools._plot_shared import PlotMode, color_cycle
 from evo.tools._plot_shared import get_color_generator as get_color_generator
 
 if TYPE_CHECKING:
     from typing import Any
 
-    from matplotlib.figure import Figure
     from matplotlib.backend_bases import FigureCanvasBase
+    from matplotlib.figure import Figure
+
+    from evo.tools.settings import SettingsContainer
 
     from evo.tools._typing import PathStr
-    from evo.tools.settings import SettingsContainer
 
     FloatSequenceOrArray = collections.abc.Sequence[float] | np.ndarray
 
@@ -217,12 +218,13 @@ class PlotCollection:
             app.exec()
 
     def tabbed_tk_window(self) -> None:
+        import tkinter
+        from tkinter import ttk
+
         from matplotlib.backends.backend_tkagg import (
             FigureCanvasTkAgg,
             NavigationToolbar2Tk,
         )
-        import tkinter
-        from tkinter import ttk
 
         self.root_window = tkinter.Tk()
         self.root_window.title(self.title)
@@ -1172,6 +1174,7 @@ def map_tile(ax: Axes, crs: str, provider: str = SETTINGS.map_tile_provider):
 
     try:
         import contextily as cx
+
         from evo.tools import contextily_helper
     except ImportError as error:
         raise PlotException(

@@ -27,11 +27,13 @@ from contextlib import suppress
 from pathlib import Path
 from unittest.mock import patch
 
-import numpy as np
-from rosbags.rosbag1 import Reader as Rosbag1Reader, Writer as Rosbag1Writer
-from rosbags.rosbag2 import Reader as Rosbag2Reader, Writer as Rosbag2Writer
-
 import helpers
+import numpy as np
+from rosbags.rosbag1 import Reader as Rosbag1Reader
+from rosbags.rosbag1 import Writer as Rosbag1Writer
+from rosbags.rosbag2 import Reader as Rosbag2Reader
+from rosbags.rosbag2 import Writer as Rosbag2Writer
+
 import evo.core.lie_algebra as lie
 from evo.core.result import Result
 from evo.core.trajectory import PosePath3D, PoseTrajectory3D

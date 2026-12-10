@@ -25,6 +25,7 @@ import sys
 from importlib import import_module
 
 import argcomplete
+
 from evo import EvoException, NullHandler
 
 logger = logging.getLogger(__name__)

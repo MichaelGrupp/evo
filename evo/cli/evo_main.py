@@ -53,8 +53,9 @@ Tools:
 
 
 def main() -> None:
-    import sys
     import argparse
+    import sys
+
     import argcomplete
 
     main_parser = argparse.ArgumentParser()

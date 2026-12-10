@@ -26,7 +26,7 @@ from typing import TYPE_CHECKING
 import evo.cli.common_ape_rpe as common
 from evo.core import metrics
 from evo.core.sync import SyncMethod
-from evo.core.trajectory import PoseTrajectory3D, Plane
+from evo.core.trajectory import Plane, PoseTrajectory3D
 from evo.main_rpe import rpe
 from evo.tools import file_interface, log
 from evo.tools.settings import SETTINGS

@@ -30,7 +30,7 @@ from evo.core.trajectory import PoseTrajectory3D
 
 if TYPE_CHECKING:
     from evo.core.result import Result
-    from evo.core.trajectory import PosePath3D, Plane
+    from evo.core.trajectory import Plane, PosePath3D
 
 logger = logging.getLogger(__name__)
 

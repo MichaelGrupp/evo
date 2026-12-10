@@ -27,6 +27,7 @@ from itertools import pairwise
 from typing import TYPE_CHECKING
 
 import numpy as np
+
 from evo import EvoException
 
 if TYPE_CHECKING:

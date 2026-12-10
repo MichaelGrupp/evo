@@ -25,9 +25,9 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from evo import EvoException
-import evo.core.transformations as tr
 import evo.core.geometry as geometry
+import evo.core.transformations as tr
+from evo import EvoException
 from evo.core import lie_algebra as lie
 
 if TYPE_CHECKING:

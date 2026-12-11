@@ -1,14 +1,15 @@
 """
 Public NumPy type aliases used by evo's APIs.
 
-Semantic aliases include descriptive shape metadata. Type checkers enforce
-the underlying dtype types, not the shapes or geometric constraints.
+Array aliases constrain dtypes.
+Semantic aliases add descriptive shape metadata that type checkers don't enforce.
+The …Like aliases accept NumPy or castable types.
 """
 
 from typing import Annotated, Any
 
 import numpy as np
-from numpy.typing import NDArray
+from numpy.typing import ArrayLike, NDArray
 
 # Do not constrain precision: callers may use float32, float64, etc.
 FloatArray = NDArray[np.floating[Any]]
@@ -32,3 +33,12 @@ Sim3 = Annotated[Mat4x4, "similarity transformation"]
 PositionsXYZ = Annotated[Vector3Array, "columns: x, y, z"]
 EulerAngles = Annotated[FloatArray, "shape: (N, 3); Euler angles in radians"]
 QuaternionsWXYZ = Annotated[RealArray, "shape: (N, 4); columns: w, x, y, z"]
+
+# Input forms that are converted to arrays by their consumers.
+PositionsXYZLike = Annotated[ArrayLike, "shape: (N, 3); columns: x, y, z"]
+QuaternionsWXYZLike = Annotated[
+    ArrayLike, "shape: (N, 4); columns: w, x, y, z"
+]
+TimestampArrayLike = Annotated[ArrayLike, "shape: (N,); timestamp values"]
+Vector3Like = Annotated[ArrayLike, "shape: (3,)"]
+SO3Like = Annotated[ArrayLike, "shape: (3, 3); rotation matrix"]

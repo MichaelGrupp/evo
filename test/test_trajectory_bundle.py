@@ -232,6 +232,25 @@ class TestTrajectoryBundle(unittest.TestCase):
             self.bundle.ref_traj.positions_xyz[:, 2], 0.0
         )
 
+    def test_fractional_time_offset_with_integer_timestamps(self):
+        """
+        Checks that fractional offsets work with integer and floating-point
+        timestamp arrays, promoting integer arrays instead of failing to cast.
+        """
+        for dtype in (np.int64, np.float32, np.float64):
+            with self.subTest(dtype=dtype):
+                traj = helpers.fake_trajectory(3, 1.0)
+                traj.timestamps = np.arange(3, dtype=dtype)
+                original_timestamps = traj.timestamps.copy()
+                bundle = TrajectoryBundle({"a": traj})
+                bundle.apply_time_offset(0.5)
+                np.testing.assert_array_equal(
+                    traj.timestamps, original_timestamps + 0.5
+                )
+                self.assertTrue(
+                    np.issubdtype(traj.timestamps.dtype, np.floating)
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

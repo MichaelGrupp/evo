@@ -30,15 +30,15 @@ from evo import EvoException
 from evo.core import transformations as tr
 
 if TYPE_CHECKING:
-    from numpy.typing import ArrayLike
-
     from evo.type_aliases import (
         SE3,
         SO3,
         Mat3x3,
         Mat4x4,
         Sim3,
+        SO3Like,
         Vector3,
+        Vector3Like,
     )
 
 
@@ -75,7 +75,7 @@ def vee(m: Mat3x3) -> Vector3:
     return np.array([-m[1, 2], m[0, 2], -m[0, 1]])
 
 
-def so3_exp(rotation_vector: Vector3) -> SO3:
+def so3_exp(rotation_vector: Vector3Like) -> SO3:
     """
     Computes an SO(3) matrix from a rotation vector representation.
     :param rotation_vector: 3x1 rotation vector (axis * angle)
@@ -114,7 +114,7 @@ def so3_log_angle(r: SO3, degrees: bool = False) -> float:
     return float(angle)
 
 
-def se3(r: ArrayLike | None = None, t: ArrayLike | None = None) -> SE3:
+def se3(r: SO3Like | None = None, t: Vector3Like | None = None) -> SE3:
     """
     :param r: SO(3) rotation matrix
     :param t: 3x1 translation vector
@@ -128,7 +128,7 @@ def se3(r: ArrayLike | None = None, t: ArrayLike | None = None) -> SE3:
     return se3
 
 
-def sim3(r: SO3, t: Vector3, s: float) -> Sim3:
+def sim3(r: SO3, t: Vector3Like, s: float) -> Sim3:
     """
     :param r: SO(3) rotation matrix
     :param t: 3x1 translation vector

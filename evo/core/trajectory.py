@@ -40,16 +40,19 @@ from evo.core.sync_method import SyncMethod
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from numpy.typing import ArrayLike
-
     from evo.type_aliases import (
         SE3,
         EulerAngles,
         FloatArray1D,
+        FloatScalar,
         IndexArray,
         PositionsXYZ,
+        PositionsXYZLike,
         QuaternionsWXYZ,
+        QuaternionsWXYZLike,
         Sim3,
+        TimestampArray,
+        TimestampArrayLike,
         Vector3,
     )
 
@@ -79,8 +82,8 @@ class PosePath3D:
 
     def __init__(
         self,
-        positions_xyz: ArrayLike | None = None,
-        orientations_quat_wxyz: ArrayLike | None = None,
+        positions_xyz: PositionsXYZLike | None = None,
+        orientations_quat_wxyz: QuaternionsWXYZLike | None = None,
         poses_se3: Sequence[SE3] | None = None,
         meta: dict | None = None,
         name: str | None = None,
@@ -440,9 +443,9 @@ class PoseTrajectory3D(PosePath3D):
 
     def __init__(
         self,
-        positions_xyz: ArrayLike | None = None,
-        orientations_quat_wxyz: ArrayLike | None = None,
-        timestamps: ArrayLike | None = None,
+        positions_xyz: PositionsXYZLike | None = None,
+        orientations_quat_wxyz: QuaternionsWXYZLike | None = None,
+        timestamps: TimestampArrayLike | None = None,
         poses_se3: Sequence[SE3] | None = None,
         meta: dict | None = None,
         name: str | None = None,
@@ -456,7 +459,7 @@ class PoseTrajectory3D(PosePath3D):
         # this is a bit ugly...
         if timestamps is None:
             raise TrajectoryException("no timestamps provided")
-        self.timestamps = np.array(timestamps)
+        self.timestamps: TimestampArray = np.array(timestamps)
 
     def __str__(self) -> str:
         s = super().__str__()
@@ -539,7 +542,7 @@ class PoseTrajectory3D(PosePath3D):
 
     def interpolate(
         self,
-        timestamps: ArrayLike,
+        timestamps: TimestampArrayLike | FloatScalar,
         extrapolate: bool = False,
     ) -> PoseTrajectory3D:
         """
@@ -547,7 +550,9 @@ class PoseTrajectory3D(PosePath3D):
         interpolation for the positions and spherical linear interpolation
         (slerp) for the orientations.
 
-        :param timestamps: timestamps at which to interpolate the poses
+        :param timestamps: scalar timestamp or 1D array-like of timestamps at
+                           which to interpolate the poses; a scalar produces
+                           a trajectory containing a single pose
         :param extrapolate: if False (default), timestamps outside of the
                             trajectory's time range are clamped to the first
                             or last pose; if True, the first/last segment is

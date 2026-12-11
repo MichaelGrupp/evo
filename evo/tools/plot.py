@@ -853,10 +853,11 @@ def speeds(
     """
     if not isinstance(traj, trajectory.PoseTrajectory3D):
         raise PlotException("speeds can only be plotted with trajectories")
-    if start_timestamp:
-        timestamps = traj.timestamps - start_timestamp
-    else:
-        timestamps = traj.timestamps
+    timestamps = (
+        traj.timestamps - start_timestamp
+        if start_timestamp
+        else traj.timestamps
+    )
     ax.plot(
         timestamps[1:],
         traj.speeds,

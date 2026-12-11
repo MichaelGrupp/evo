@@ -33,14 +33,14 @@ from evo.core import lie_algebra as lie
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from numpy.typing import ArrayLike
-
     from evo.type_aliases import (
         SE3,
         FloatArray1D,
         IndexArray,
         PositionsXYZ,
+        PositionsXYZLike,
         QuaternionsWXYZ,
+        QuaternionsWXYZLike,
     )
 
 
@@ -62,8 +62,8 @@ class PoseCache:
     def __init__(
         self,
         *,
-        positions_xyz: ArrayLike | None = None,
-        orientations_quat_wxyz: ArrayLike | None = None,
+        positions_xyz: PositionsXYZLike | None = None,
+        orientations_quat_wxyz: QuaternionsWXYZLike | None = None,
         poses_se3: Sequence[SE3] | None = None,
     ):
         if (

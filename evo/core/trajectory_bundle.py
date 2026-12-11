@@ -144,7 +144,7 @@ class TrajectoryBundle:
                     f"{name} doesn't have timestamps"
                     " - can't add time offset."
                 )
-            traj.timestamps += offset
+            traj.timestamps = traj.timestamps + offset
 
     def sync(
         self,

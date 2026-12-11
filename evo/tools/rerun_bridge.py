@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from itertools import pairwise
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 import matplotlib.cm
 import numpy as np
@@ -117,7 +117,12 @@ def mapped_colors(cmap_name: str, values: Array1D) -> Sequence[int]:
     Creates a color sequence from scalar values using a matplotlib colormap.
     """
     # Rerun SDK has no colormap implementation? mpl to the rescue...
-    norm = Normalize(vmin=values.min(), vmax=values.max(), clip=True)
+    # cast: matplotlib accepts numpy scalars, but its stubs require Python floats :/
+    norm = Normalize(
+        vmin=cast("float", values.min()),
+        vmax=cast("float", values.max()),
+        clip=True,
+    )
     mapper = matplotlib.cm.ScalarMappable(norm, cmap_name)
     mapper.set_array(values)
     # <Archetype>.columns(..., colors= ) only works with int colors,

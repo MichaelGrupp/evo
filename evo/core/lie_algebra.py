@@ -19,18 +19,34 @@ You should have received a copy of the GNU General Public License
 along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import numpy as np
 import scipy.spatial.transform as sst
 
 from evo import EvoException
 from evo.core import transformations as tr
 
+if TYPE_CHECKING:
+    from numpy.typing import ArrayLike
+
+    from evo.type_aliases import (
+        SE3,
+        SO3,
+        Mat3x3,
+        Mat4x4,
+        Sim3,
+        Vector3,
+    )
+
 
 class LieAlgebraException(EvoException):
     pass
 
 
-def sst_rotation_from_matrix(so3_matrices: np.ndarray):
+def sst_rotation_from_matrix(so3_matrices: np.ndarray) -> sst.Rotation:
     """
     Helper for creating scipy.spatial.transform.Rotation
     from 1..n SO(3) matrices.
@@ -39,7 +55,7 @@ def sst_rotation_from_matrix(so3_matrices: np.ndarray):
     return sst.Rotation.from_matrix(so3_matrices)
 
 
-def hat(v: np.ndarray) -> np.ndarray:
+def hat(v: Vector3) -> Mat3x3:
     """
     :param v: 3x1 vector
     :return: 3x3 skew symmetric matrix
@@ -51,7 +67,7 @@ def hat(v: np.ndarray) -> np.ndarray:
     # fmt: on
 
 
-def vee(m: np.ndarray) -> np.ndarray:
+def vee(m: Mat3x3) -> Vector3:
     """
     :param m: 3x3 skew symmetric matrix
     :return: 3x1 vector
@@ -59,16 +75,16 @@ def vee(m: np.ndarray) -> np.ndarray:
     return np.array([-m[1, 2], m[0, 2], -m[0, 1]])
 
 
-def so3_exp(rotation_vector: np.ndarray):
+def so3_exp(rotation_vector: Vector3) -> SO3:
     """
     Computes an SO(3) matrix from a rotation vector representation.
-    :param axis: 3x1 rotation vector (axis * angle)
+    :param rotation_vector: 3x1 rotation vector (axis * angle)
     :return: SO(3) rotation matrix (matrix exponential of so(3))
     """
     return sst.Rotation.from_rotvec(rotation_vector).as_matrix()
 
 
-def so3_log(r: np.ndarray, return_skew: bool = False) -> np.ndarray:
+def so3_log(r: SO3, return_skew: bool = False) -> Vector3 | Mat3x3:
     """
     :param r: SO(3) rotation matrix
     :param return_skew: return skew symmetric Lie algebra element
@@ -86,7 +102,7 @@ def so3_log(r: np.ndarray, return_skew: bool = False) -> np.ndarray:
         return rotation_vector
 
 
-def so3_log_angle(r: np.ndarray, degrees: bool = False) -> float:
+def so3_log_angle(r: SO3, degrees: bool = False) -> float:
     """
     :param r: SO(3) rotation matrix
     :param degrees: whether to return in degrees, default is radians
@@ -98,9 +114,7 @@ def so3_log_angle(r: np.ndarray, degrees: bool = False) -> float:
     return float(angle)
 
 
-def se3(
-    r: np.ndarray | None = None, t: np.ndarray | None = None
-) -> np.ndarray:
+def se3(r: ArrayLike | None = None, t: ArrayLike | None = None) -> SE3:
     """
     :param r: SO(3) rotation matrix
     :param t: 3x1 translation vector
@@ -114,7 +128,7 @@ def se3(
     return se3
 
 
-def sim3(r: np.ndarray, t: np.ndarray, s: float) -> np.ndarray:
+def sim3(r: SO3, t: Vector3, s: float) -> Sim3:
     """
     :param r: SO(3) rotation matrix
     :param t: 3x1 translation vector
@@ -127,7 +141,7 @@ def sim3(r: np.ndarray, t: np.ndarray, s: float) -> np.ndarray:
     return sim3
 
 
-def so3_from_se3(p: np.ndarray) -> np.ndarray:
+def so3_from_se3(p: SE3) -> SO3:
     """
     :param p: absolute SE(3) pose
     :return: the SO(3) rotation matrix in p
@@ -135,7 +149,7 @@ def so3_from_se3(p: np.ndarray) -> np.ndarray:
     return p[:3, :3]
 
 
-def se3_inverse(p: np.ndarray) -> np.ndarray:
+def se3_inverse(p: SE3) -> SE3:
     """
     :param p: absolute SE(3) pose
     :return: the inverted pose
@@ -145,7 +159,7 @@ def se3_inverse(p: np.ndarray) -> np.ndarray:
     return se3(r_inv, t_inv)
 
 
-def sim3_scale(a: np.ndarray) -> float:
+def sim3_scale(a: Sim3) -> float:
     """
     :param a: Sim(3) matrix in form:
               s*R  t
@@ -157,7 +171,7 @@ def sim3_scale(a: np.ndarray) -> float:
     return np.power(np.linalg.det(a[:3, :3]), 1 / 3)
 
 
-def sim3_inverse(a: np.ndarray) -> np.ndarray:
+def sim3_inverse(a: Sim3) -> Sim3:
     """
     :param a: Sim(3) matrix in form:
               s*R  t
@@ -170,7 +184,7 @@ def sim3_inverse(a: np.ndarray) -> np.ndarray:
     return sim3(r, t, 1 / s)
 
 
-def is_so3(r: np.ndarray) -> bool:
+def is_so3(r: Mat3x3) -> bool:
     """
     :param r: a 3x3 matrix
     :return: True if r is in the SO(3) group
@@ -182,7 +196,7 @@ def is_so3(r: np.ndarray) -> bool:
     return det_valid and inv_valid
 
 
-def is_se3(p: np.ndarray) -> bool:
+def is_se3(p: Mat4x4) -> bool:
     """
     :param p: a 4x4 matrix
     :return: True if p is in the SE(3) group
@@ -192,7 +206,7 @@ def is_se3(p: np.ndarray) -> bool:
     return rot_valid and bool(lower_valid)
 
 
-def is_sim3(p: np.ndarray, s: float | None = None) -> bool:
+def is_sim3(p: Mat4x4, s: float | None = None) -> bool:
     """
     :param p: a 4x4 matrix
     :param s: expected scale factor (determined via sim3_scale() if not given)
@@ -207,7 +221,7 @@ def is_sim3(p: np.ndarray, s: float | None = None) -> bool:
     return rot_valid and bool(lower_valid)
 
 
-def relative_so3(r1: np.ndarray, r2: np.ndarray) -> np.ndarray:
+def relative_so3(r1: SO3, r2: SO3) -> SO3:
     """
     :param r1, r2: SO(3) matrices
     :return: the relative rotation r1^{⁻1} * r2
@@ -215,7 +229,7 @@ def relative_so3(r1: np.ndarray, r2: np.ndarray) -> np.ndarray:
     return np.dot(r1.transpose(), r2)
 
 
-def relative_se3(p1: np.ndarray, p2: np.ndarray) -> np.ndarray:
+def relative_se3(p1: SE3, p2: SE3) -> SE3:
     """
     :param p1, p2: SE(3) matrices
     :return: the relative transformation p1^{⁻1} * p2
@@ -223,14 +237,14 @@ def relative_se3(p1: np.ndarray, p2: np.ndarray) -> np.ndarray:
     return np.dot(se3_inverse(p1), p2)
 
 
-def random_so3() -> np.ndarray:
+def random_so3() -> SO3:
     """
     :return: a random SO(3) matrix (for debugging)
     """
     return tr.random_rotation_matrix()[:3, :3]
 
 
-def random_se3() -> np.ndarray:
+def random_se3() -> SE3:
     """
     :return: a random SE(3) matrix (for debugging)
     """

@@ -31,6 +31,7 @@ from evo.core.trajectory import PoseTrajectory3D
 if TYPE_CHECKING:
     from evo.core.result import Result
     from evo.core.trajectory import Plane, PosePath3D
+    from evo.type_aliases import Sim3
 
 logger = logging.getLogger(__name__)
 
@@ -63,7 +64,7 @@ def rpe(
 
     # Align the trajectories.
     only_scale = correct_scale and not align
-    alignment_transformation = None
+    alignment_transformation: Sim3 | None = None
     if align or correct_scale:
         logger.debug(SEP)
         alignment_transformation = lie_algebra.sim3(

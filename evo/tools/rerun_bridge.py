@@ -34,6 +34,7 @@ if TYPE_CHECKING:
     )
 
     from evo.core.trajectory import PosePath3D
+    from evo.type_aliases import Array1D, TimestampArray
 
 TIMELINE = "time"
 INDEX_TIMELINE = "index"
@@ -90,7 +91,7 @@ class Color:
             )
 
 
-def _to_time_column(timestamps: np.ndarray) -> rr.TimeColumn:
+def _to_time_column(timestamps: TimestampArray) -> rr.TimeColumn:
     return rr.TimeColumn(TIMELINE, timestamp=timestamps)
 
 
@@ -111,7 +112,7 @@ def ui_points_radii(value: Float32ArrayLike) -> Float32ArrayLike:
     return -np.abs(value)  # type: ignore
 
 
-def mapped_colors(cmap_name: str, values: np.ndarray) -> Sequence[int]:
+def mapped_colors(cmap_name: str, values: Array1D) -> Sequence[int]:
     """
     Creates a color sequence from scalar values using a matplotlib colormap.
     """
@@ -212,7 +213,7 @@ def send_scalars(
     entity_path: str,
     scalars: Float64ArrayLike,
     color: Color,
-    timestamps: np.ndarray | None = None,
+    timestamps: TimestampArray | None = None,
     labelname: str | None = None,
 ) -> None:
     """

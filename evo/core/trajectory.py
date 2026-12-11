@@ -40,6 +40,19 @@ from evo.core.sync_method import SyncMethod
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
+    from numpy.typing import ArrayLike
+
+    from evo.type_aliases import (
+        SE3,
+        EulerAngles,
+        FloatArray1D,
+        IndexArray,
+        PositionsXYZ,
+        QuaternionsWXYZ,
+        Sim3,
+        Vector3,
+    )
+
 logger = logging.getLogger(__name__)
 
 
@@ -66,9 +79,9 @@ class PosePath3D:
 
     def __init__(
         self,
-        positions_xyz: np.ndarray | None = None,
-        orientations_quat_wxyz: np.ndarray | None = None,
-        poses_se3: Sequence[np.ndarray] | None = None,
+        positions_xyz: ArrayLike | None = None,
+        orientations_quat_wxyz: ArrayLike | None = None,
+        poses_se3: Sequence[SE3] | None = None,
         meta: dict | None = None,
         name: str | None = None,
     ):
@@ -121,18 +134,18 @@ class PosePath3D:
         return not self == other
 
     @property
-    def positions_xyz(self) -> np.ndarray:
+    def positions_xyz(self) -> PositionsXYZ:
         return self._cache.positions_xyz
 
     @property
-    def distances(self) -> np.ndarray:
+    def distances(self) -> FloatArray1D:
         return self._cache.distances
 
     @property
-    def orientations_quat_wxyz(self) -> np.ndarray:
+    def orientations_quat_wxyz(self) -> QuaternionsWXYZ:
         return self._cache.orientations_quat_wxyz
 
-    def get_orientations_euler(self, axes="sxyz") -> np.ndarray:
+    def get_orientations_euler(self, axes="sxyz") -> EulerAngles:
         if self._cache.has_poses_se3():
             return np.array(
                 [
@@ -148,7 +161,7 @@ class PosePath3D:
         )
 
     @property
-    def poses_se3(self) -> Sequence[np.ndarray]:
+    def poses_se3(self) -> Sequence[SE3]:
         return self._cache.poses_se3
 
     @property
@@ -176,7 +189,7 @@ class PosePath3D:
             self.__dict__.pop(name, None)
 
     def transform(
-        self, t: np.ndarray, right_mul: bool = False, propagate: bool = False
+        self, t: Sim3, right_mul: bool = False, propagate: bool = False
     ) -> None:
         """
         apply a left or right multiplicative transformation to the whole path
@@ -293,7 +306,7 @@ class PosePath3D:
 
         return r_a, t_a, s
 
-    def align_origin(self, traj_ref: PosePath3D) -> np.ndarray:
+    def align_origin(self, traj_ref: PosePath3D) -> SE3:
         """
         align the origin to the origin of a reference trajectory
         :param traj_ref: reference trajectory
@@ -308,7 +321,7 @@ class PosePath3D:
         self.transform(to_ref_origin)
         return to_ref_origin
 
-    def reduce_to_ids(self, ids: Sequence[int] | np.ndarray) -> None:
+    def reduce_to_ids(self, ids: Sequence[int] | IndexArray) -> None:
         """
         reduce the elements to the ones specified in ids
         :param ids: list of integer indices
@@ -349,7 +362,7 @@ class PosePath3D:
         )
         self.reduce_to_ids(filtered_ids)
 
-    def _jumps(self, dist: float) -> np.ndarray:
+    def _jumps(self, dist: float) -> IndexArray:
         jumps = np.where(self.distances[1:] - self.distances[:-1] > dist)
         if len(jumps[0]) == 0:
             return np.array([0, self.num_poses])
@@ -427,10 +440,10 @@ class PoseTrajectory3D(PosePath3D):
 
     def __init__(
         self,
-        positions_xyz: np.ndarray | None = None,
-        orientations_quat_wxyz: np.ndarray | None = None,
-        timestamps: np.ndarray | None = None,
-        poses_se3: Sequence[np.ndarray] | None = None,
+        positions_xyz: ArrayLike | None = None,
+        orientations_quat_wxyz: ArrayLike | None = None,
+        timestamps: ArrayLike | None = None,
+        poses_se3: Sequence[SE3] | None = None,
         meta: dict | None = None,
         name: str | None = None,
     ):
@@ -464,7 +477,7 @@ class PoseTrajectory3D(PosePath3D):
         return not self == other
 
     @cached_property
-    def speeds(self) -> np.ndarray:
+    def speeds(self) -> FloatArray1D:
         """
         :return: array with speed of motion between poses
         """
@@ -483,7 +496,7 @@ class PoseTrajectory3D(PosePath3D):
             ]
         )
 
-    def reduce_to_ids(self, ids: Sequence[int] | np.ndarray) -> None:
+    def reduce_to_ids(self, ids: Sequence[int] | IndexArray) -> None:
         super().reduce_to_ids(ids)
         self.timestamps = self.timestamps[ids]
 
@@ -526,7 +539,7 @@ class PoseTrajectory3D(PosePath3D):
 
     def interpolate(
         self,
-        timestamps: np.ndarray,
+        timestamps: ArrayLike,
         extrapolate: bool = False,
     ) -> PoseTrajectory3D:
         """
@@ -735,7 +748,7 @@ class Trajectory(PoseTrajectory3D):
 
 
 def calc_speed(
-    xyz_1: np.ndarray, xyz_2: np.ndarray, t_1: float, t_2: float
+    xyz_1: Vector3, xyz_2: Vector3, t_1: float, t_2: float
 ) -> float:
     """
     :param xyz_1: position at timestamp 1

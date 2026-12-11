@@ -33,6 +33,8 @@ from evo.core import lie_algebra as lie
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
+    from evo.type_aliases import SE3
+
     IdPairs = list[tuple[int, int]]
 
 logger = logging.getLogger(__name__)
@@ -43,7 +45,7 @@ class FilterException(EvoException):
 
 
 def filter_pairs_by_index(
-    poses: Sequence[np.ndarray], delta: int, all_pairs: bool = False
+    poses: Sequence[SE3], delta: int, all_pairs: bool = False
 ) -> IdPairs:
     """
     filters pairs in a list of SE(3) poses by their index distance
@@ -64,7 +66,7 @@ def filter_pairs_by_index(
 
 
 def filter_pairs_by_path(
-    poses: Sequence[np.ndarray],
+    poses: Sequence[SE3],
     delta: float,
     tol: float = 0.0,
     all_pairs: bool = False,
@@ -112,7 +114,7 @@ def filter_pairs_by_path(
 
 
 def filter_pairs_by_angle(
-    poses: Sequence[np.ndarray],
+    poses: Sequence[SE3],
     delta: float,
     tol: float = 0.0,
     degrees: bool = False,
@@ -191,7 +193,7 @@ def filter_pairs_by_angle(
 
 
 def filter_by_motion(
-    poses: Sequence[np.ndarray],
+    poses: Sequence[SE3],
     distance_threshold: float,
     angle_threshold: float,
     degrees: bool = False,

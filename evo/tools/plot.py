@@ -29,7 +29,7 @@ import os
 import sys
 from enum import Enum, unique
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 import matplotlib as mpl
 import matplotlib.cm as cm
@@ -55,12 +55,14 @@ from evo.tools._plot_shared import PlotMode, color_cycle
 from evo.tools._plot_shared import get_color_generator as get_color_generator
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
     from typing import Any
 
     from matplotlib.backend_bases import FigureCanvasBase
     from matplotlib.figure import Figure
 
     from evo.tools.settings import SettingsContainer
+    from evo.type_aliases import FloatScalar
 
     from evo.tools._typing import PathStr
 
@@ -556,8 +558,8 @@ def traj_colormap(
     traj: trajectory.PosePath3D,
     array: FloatSequenceOrArray,
     plot_mode: PlotMode,
-    min_map: float,
-    max_map: float,
+    min_map: FloatScalar,
+    max_map: FloatScalar,
     title: str = "",
     fig: mpl.figure.Figure | None = None,
     plot_start_end_markers: bool = False,
@@ -577,7 +579,10 @@ def traj_colormap(
                                    with a symbol.
     """
     pos = traj.positions_xyz
-    norm = mpl.colors.Normalize(vmin=min_map, vmax=max_map, clip=True)
+    # Matplotlib accepts NumPy scalars, but its stubs require Python floats.
+    norm = mpl.colors.Normalize(
+        vmin=cast("float", min_map), vmax=cast("float", max_map), clip=True
+    )
     mapper = cm.ScalarMappable(
         norm=norm, cmap=SETTINGS.plot_trajectory_cmap
     )  # cm.*_r is reversed cmap
@@ -939,7 +944,7 @@ def error_array(
     ax: Axes,
     err_array: FloatSequenceOrArray,
     x_array: FloatSequenceOrArray | None = None,
-    statistics: dict[str, float] | None = None,
+    statistics: Mapping[str, FloatScalar] | None = None,
     threshold: float | None = None,
     cumulative: bool = False,
     color="grey",
@@ -1008,7 +1013,9 @@ def error_array(
         for stat_name, value in statistics.items():
             color = next(color_pallete)
             if stat_name == "std" and "mean" in statistics:
-                mean, std = statistics["mean"], statistics["std"]
+                # Casts only bridge Matplotlib's stubs, preserving NumPy scalars.
+                mean = cast("float", statistics["mean"])
+                std = cast("float", statistics["std"])
                 ax.axhspan(
                     mean - std / 2,
                     mean + std / 2,
@@ -1018,7 +1025,10 @@ def error_array(
                 )
             else:
                 ax.axhline(
-                    y=value, color=color, linewidth=2.0, label=stat_name
+                    y=cast("float", value),
+                    color=color,
+                    linewidth=2.0,
+                    label=stat_name,
                 )
     if threshold is not None:
         ax.axhline(

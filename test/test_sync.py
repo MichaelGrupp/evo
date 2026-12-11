@@ -78,6 +78,25 @@ class TestMatchingTimeIndices(unittest.TestCase):
         self.assertEqual(len(matches[0]), 10)
         self.assertEqual(len(matches[1]), 10)
 
+    def test_offset_preserves_inputs_and_supports_integer_timestamps(self):
+        """
+        Checks that fractional offsets work with mixed integer and
+        floating-point timestamps without modifying the input arrays or
+        their dtypes.
+        """
+        for dtype in (np.int64, np.float32, np.float64):
+            with self.subTest(dtype=dtype):
+                stamps_1 = np.array([0.5, 1.5, 2.5])
+                stamps_2 = np.array([0, 1, 2], dtype=dtype)
+                original_1, original_2 = stamps_1.copy(), stamps_2.copy()
+                matches = sync.matching_time_indices(
+                    stamps_1, stamps_2, offset_2=0.5
+                )
+                self.assertEqual(matches, ([0, 1, 2], [0, 1, 2]))
+                np.testing.assert_array_equal(stamps_1, original_1)
+                np.testing.assert_array_equal(stamps_2, original_2)
+                self.assertEqual(stamps_2.dtype, original_2.dtype)
+
 
 class TestAssociateTrajectories(unittest.TestCase):
     def test_no_matches_due_to_offset(self):

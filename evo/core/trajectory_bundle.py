@@ -30,9 +30,8 @@ from evo.core.trajectory import PoseTrajectory3D, merge
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
-    import numpy as np
-
     from evo.core.trajectory import Plane, PosePath3D
+    from evo.type_aliases import Sim3
 
 logger = logging.getLogger(__name__)
 
@@ -229,7 +228,7 @@ class TrajectoryBundle:
 
     def apply_transform(
         self,
-        transform: np.ndarray,
+        transform: Sim3,
         right_mul: bool = False,
         propagate: bool = False,
     ) -> None:

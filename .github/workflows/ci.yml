@@ -76,6 +76,8 @@ jobs:
   test-notebooks:
     name: Test notebooks
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -98,6 +100,8 @@ jobs:
   test-rerun-integration:
     name: Test Rerun integration
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout code
         uses: actions/checkout@v7

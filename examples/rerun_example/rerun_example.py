@@ -19,7 +19,7 @@ import rerun as rr
 import rerun.blueprint as rrb
 from matplotlib.colors import to_rgba
 
-from evo.core import metrics, sync
+from evo.core import metrics
 from evo.tools import file_interface
 from evo.tools import rerun_bridge as revo
 
@@ -42,10 +42,9 @@ def example_data() -> tuple[PoseTrajectory3D, PoseTrajectory3D, metrics.APE]:
     """
     Load some example trajectories and compute a metric.
     """
-    groundtruth, estimate = sync.associate_trajectories(
-        file_interface.read_euroc_csv_trajectory(GROUNDTRUTH_FILE),
-        file_interface.read_tum_trajectory_file(ESTIMATE_FILE),
-    )
+    groundtruth = file_interface.read_euroc_csv_trajectory(GROUNDTRUTH_FILE)
+    estimate = file_interface.read_tum_trajectory_file(ESTIMATE_FILE)
+    groundtruth, estimate = groundtruth.sync_with(estimate)
     estimate.align(groundtruth)
 
     ape = metrics.APE(metrics.PoseRelation.translation_part)

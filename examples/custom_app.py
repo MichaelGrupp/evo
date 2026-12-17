@@ -4,7 +4,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
-from evo.core import metrics, sync
+from evo.core import metrics
 from evo.tools import file_interface, plot
 
 # The script assumes that it sits in the examples/ directory of the evo repo.
@@ -19,7 +19,7 @@ traj_est = file_interface.read_tum_trajectory_file(
 )
 
 print("registering and aligning trajectories")
-traj_ref, traj_est = sync.associate_trajectories(traj_ref, traj_est)
+traj_ref, traj_est = traj_ref.sync_with(traj_est)
 traj_est.align(traj_ref, correct_scale=False)
 
 print("calculating APE")

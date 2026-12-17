@@ -73,6 +73,28 @@ jobs:
           pip install pytest
           pytest -sv
 
+  test-notebooks:
+    name: Test notebooks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+
+      - name: Install notebook dependencies
+        run: python -m pip install . nbconvert ipykernel ipympl
+
+      - name: Execute notebooks
+        run: |
+          jupyter nbconvert --to notebook --execute \
+            --ExecutePreprocessor.kernel_name=python3 \
+            --ExecutePreprocessor.timeout=120 \
+            --output-dir "$RUNNER_TEMP/executed-notebooks" notebooks/*.ipynb
+
   test-rerun-integration:
     name: Test Rerun integration
     runs-on: ubuntu-latest

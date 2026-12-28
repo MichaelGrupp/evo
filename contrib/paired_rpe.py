@@ -59,7 +59,7 @@ def main():
     start = np.r_[end[0] - a["seconds_from_start"][0], end[:-1]]
     map_m = np.diff(a["distances"], prepend=0)
     odom_m = np.diff(a["distances_from_start"], prepend=0)
-    writer = csv.writer(sys.stdout)
+    writer = csv.writer(sys.stdout, lineterminator="\n")
     writer.writerow(["start", "end", "map_m", "odom_m", "rpe_m", "rpe_deg"])
     writer.writerows(zip(start, end, map_m, odom_m, *errors, strict=True))
 

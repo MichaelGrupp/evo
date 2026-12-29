@@ -636,14 +636,14 @@ class PoseTrajectory3D(PosePath3D):
         gaps = np.where(self.timestamps[1:] - self.timestamps[:-1] > dt)[0]
         if len(gaps) == 0:
             return [self]
-        gaps = np.concatenate([[0], gaps + 1, [self.num_poses]])
+        boundaries = [0, *(gaps + 1).tolist(), self.num_poses]
         return [
             PoseTrajectory3D(
-                timestamps=self.timestamps[gaps[i] : gaps[i + 1]],
-                poses_se3=self.poses_se3[gaps[i] : gaps[i + 1]],
+                timestamps=self.timestamps[start:stop],
+                poses_se3=self.poses_se3[start:stop],
                 name=self.name,
             )
-            for i in range(len(gaps) - 1)
+            for start, stop in pairwise(boundaries)
         ]
 
     def split_distance_gaps(self, dist: float) -> Sequence[PoseTrajectory3D]:

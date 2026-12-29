@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import logging
 import sys
+from collections import Counter
 from typing import TYPE_CHECKING
 
 import pandas as pd
@@ -149,6 +150,29 @@ def run(args: argparse.Namespace) -> None:
         "Aggregated dataframe:\n%s",
         df.to_string(line_width=80, max_colwidth=40),
     )
+
+    # Equal error counts need not mean the same reference samples.
+    if (
+        len(keys) > 1
+        and not args.no_warnings
+        and ("np_arrays", "ref_timestamps") in df.index
+        and ("info", "ref_name") in df.index
+        and df.loc["info", "ref_name"].nunique(dropna=False) == 1
+    ):
+        stamps = df.loc["np_arrays", "ref_timestamps"]
+        if stamps.notna().all():
+            counts = [Counter(ts) for ts in stamps]
+            shared = counts[0]
+            for count in counts[1:]:
+                shared = shared & count
+            if any(count != shared for count in counts):
+                logger.warning(
+                    "Reference timestamps differ. %d shared samples "
+                    "(counts per result: %s). Statistics use all samples "
+                    "in each result.",
+                    shared.total(),
+                    ", ".join(str(c.total()) for c in counts),
+                )
 
     # show a statistics overview
     logger.debug(SEP)

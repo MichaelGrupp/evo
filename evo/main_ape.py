@@ -117,6 +117,8 @@ def ape(
         )
         ape_result.add_np_array("seconds_from_start", seconds_from_start)
         ape_result.add_np_array("timestamps", traj_est.timestamps)
+        if isinstance(traj_ref, PoseTrajectory3D):
+            ape_result.add_np_array("ref_timestamps", traj_ref.timestamps)
         ape_result.add_np_array("distances_from_start", traj_ref.distances)
         ape_result.add_np_array("distances", traj_est.distances)
 

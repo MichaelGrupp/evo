@@ -154,6 +154,9 @@ def load_results_as_dataframe(
     """
     if merge:
         results = [file_interface.load_res_file(f) for f in result_files]
+        # Reference timestamps are optional and cannot be averaged.
+        for res in results:
+            res.np_arrays.pop("ref_timestamps", None)
         return result_to_df(result.merge_results(results))
 
     df = pd.DataFrame()

@@ -18,19 +18,18 @@ You should have received a copy of the GNU General Public License
 along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
-from __future__ import annotations
-
 import logging
+from copy import deepcopy
 from typing import TYPE_CHECKING
 
 import numpy as np
 
 from evo.core import lie_algebra, metrics
-from evo.core.trajectory import PoseTrajectory3D
+from evo.core.result import Result
+from evo.core.trajectory import Plane, PosePath3D, PoseTrajectory3D
+from evo.core.units import Unit
 
 if TYPE_CHECKING:
-    from evo.core.result import Result
-    from evo.core.trajectory import Plane, PosePath3D
     from evo.type_aliases import Sim3
 
 logger = logging.getLogger(__name__)
@@ -44,14 +43,41 @@ def ape(
     pose_relation: metrics.PoseRelation,
     *,
     align: bool = False,
+    align_origin: bool = False,
     correct_scale: bool = False,
     n_to_align: int = -1,
-    align_origin: bool = False,
-    change_unit: metrics.Unit | None = None,
     project_to_plane: Plane | None = None,
+    change_unit: Unit | None = None,
+    inplace: bool = False,
+    include_trajectories: bool = True,
 ) -> Result:
+    """
+    Compute the absolute pose error of two synchronized trajectories.
+
+    :param traj_ref: reference trajectory
+    :param traj_est: estimated trajectory
+    :param pose_relation: pose relation used to compute the error
+    :param align: align the estimate to the reference using Umeyama alignment
+    :param align_origin: align the first poses, mutually exclusive with align
+    :param correct_scale: correct the scale of the estimate, with or without
+                          rotation and translation alignment
+    :param n_to_align: number of initial poses used for Umeyama alignment
+                       or scale correction (-1 uses all poses)
+    :param project_to_plane: project both trajectories onto this plane after
+                             alignment
+    :param change_unit: convert the errors to this unit
+    :param inplace: apply alignment and projection to the inputs instead of copies
+    :param include_trajectories: store the evaluated trajectories in the result
+    :return: absolute pose errors and summary statistics
+    """
     if align and align_origin:
         raise ValueError("align and align_origin can't be used simultaneously")
+
+    # Never transform or reduce the same object twice.
+    if not inplace or traj_ref is traj_est:
+        traj_ref = deepcopy(traj_ref)
+    if not inplace:
+        traj_est = deepcopy(traj_est)
 
     ref_name = traj_ref.name or "reference"
     est_name = traj_est.name or "estimate"
@@ -109,8 +135,9 @@ def ape(
     logger.debug(SEP)
     logger.info(ape_result.pretty_str())
 
-    ape_result.add_trajectory(ref_name, traj_ref)
-    ape_result.add_trajectory(est_name, traj_est)
+    if include_trajectories:
+        ape_result.add_trajectory(ref_name, traj_ref)
+        ape_result.add_trajectory(est_name, traj_est)
     if isinstance(traj_est, PoseTrajectory3D):
         seconds_from_start = np.array(
             [t - traj_est.timestamps[0] for t in traj_est.timestamps]

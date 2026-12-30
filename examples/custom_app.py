@@ -4,8 +4,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
-from evo.core import metrics
-from evo.tools import file_interface, plot
+from evo import APE, PoseRelation, file_interface, plot
 
 # The script assumes that it sits in the examples/ directory of the evo repo.
 TEST_DATA_DIR = Path(__file__).parent.parent / "test/data"
@@ -24,7 +23,7 @@ traj_est.align(traj_ref, correct_scale=False)
 
 print("calculating APE")
 data = (traj_ref, traj_est)
-ape_metric = metrics.APE(metrics.PoseRelation.translation_part)
+ape_metric = APE(PoseRelation.translation_part)
 ape_metric.process_data(data)
 ape_statistics = ape_metric.get_all_statistics()
 print("mean:", ape_statistics["mean"])

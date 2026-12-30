@@ -86,11 +86,15 @@ def run(args: argparse.Namespace) -> None:
         traj_est=traj_est,
         pose_relation=pose_relation,
         align=args.align,
+        align_origin=args.align_origin,
         correct_scale=args.correct_scale,
         n_to_align=args.n_to_align,
-        align_origin=args.align_origin,
-        change_unit=change_unit,
         project_to_plane=plane,
+        change_unit=change_unit,
+        inplace=True,
+        include_trajectories=bool(
+            args.save_results and SETTINGS.save_traj_in_zip
+        ),
     )
 
     if args.rerun:
@@ -113,8 +117,6 @@ def run(args: argparse.Namespace) -> None:
 
     if args.save_results:
         logger.debug(SEP)
-        if not SETTINGS.save_traj_in_zip:
-            result.trajectories.clear()
         file_interface.save_res_file(
             args.save_results,
             result,

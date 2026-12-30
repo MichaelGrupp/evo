@@ -24,10 +24,9 @@ import logging
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-import numpy as np
 
-import evo.core.lie_algebra as lie
-from evo.tools import file_interface, log, plot
+from evo import file_interface, plot
+from evo.tools import log
 
 logger = logging.getLogger("evo")
 log.configure_logging(verbose=True)
@@ -42,8 +41,7 @@ traj_est = file_interface.read_kitti_poses_file(
     TEST_DATA_DIR / "KITTI_00_ORB.txt"
 )
 
-# add artificial Sim(3) transformation
-traj_est.transform(lie.se3(np.eye(3), np.array([0, 0, 0])))
+# Add an artificial scale difference.
 traj_est.scale(0.5)
 
 logger.info("\nUmeyama alignment without scaling")

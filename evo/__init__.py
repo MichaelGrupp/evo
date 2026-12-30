@@ -8,6 +8,9 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    # Repeating the name (e.g. "ape as ape") tells type checkers and
+    # linters that evo intentionally re-exports it as part of its public API.
+    # pylint: disable=useless-import-alias
     from evo.core.metrics import APE as APE
     from evo.core.metrics import RPE as RPE
     from evo.core.metrics import PoseRelation as PoseRelation

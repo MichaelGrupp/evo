@@ -18,19 +18,18 @@ You should have received a copy of the GNU General Public License
 along with evo.  If not, see <http://www.gnu.org/licenses/>.
 """
 
-from __future__ import annotations
-
 import logging
+from copy import deepcopy
 from typing import TYPE_CHECKING
 
 import numpy as np
 
 from evo.core import lie_algebra, metrics
-from evo.core.trajectory import PoseTrajectory3D
+from evo.core.result import Result
+from evo.core.trajectory import Plane, PosePath3D, PoseTrajectory3D
+from evo.core.units import Unit
 
 if TYPE_CHECKING:
-    from evo.core.result import Result
-    from evo.core.trajectory import Plane, PosePath3D
     from evo.type_aliases import Sim3
 
 logger = logging.getLogger(__name__)
@@ -44,20 +43,55 @@ def rpe(
     pose_relation: metrics.PoseRelation,
     *,
     delta: float,
-    delta_unit: metrics.Unit,
-    rel_delta_tol: float = 0.1,
+    delta_unit: Unit,
     all_pairs: bool = False,
+    rel_delta_tol: float = 0.1,
     pairs_from_reference: bool = False,
     align: bool = False,
+    align_origin: bool = False,
     correct_scale: bool = False,
     n_to_align: int = -1,
-    align_origin: bool = False,
-    support_loop: bool = False,
-    change_unit: metrics.Unit | None = None,
     project_to_plane: Plane | None = None,
+    change_unit: Unit | None = None,
+    inplace: bool = False,
+    include_trajectories: bool = True,
 ) -> Result:
+    """
+    Compute the relative pose error of two synchronized trajectories.
+
+    :param traj_ref: reference trajectory
+    :param traj_est: estimated trajectory
+    :param pose_relation: pose relation used to compute the error
+    :param delta: positive interval between poses in a pair, integral for frames
+    :param delta_unit: unit of delta (frames, meters, degrees or radians)
+    :param all_pairs: consider every starting pose instead of consecutive pairs
+    :param rel_delta_tol: tolerance as a fraction of delta for distance or
+                          angle matching with all_pairs=True
+    :param pairs_from_reference: select pairs using the reference trajectory
+                                 instead of the estimate
+    :param align: align the estimate to the reference using Umeyama alignment
+    :param align_origin: align the first poses, mutually exclusive with align
+    :param correct_scale: correct the scale of the estimate, with or without
+                          rotation and translation alignment
+    :param n_to_align: number of initial poses used for Umeyama alignment
+                       or scale correction (-1 uses all poses)
+    :param project_to_plane: project both trajectories onto this plane after
+                             alignment
+    :param change_unit: convert the errors to this unit
+    :param inplace: apply alignment, projection and pose reduction to the
+                    inputs instead of copies
+    :param include_trajectories: store the initial pose and the end pose of
+                                 each evaluated pair for both trajectories
+    :return: relative pose errors and summary statistics
+    """
     if align and align_origin:
         raise ValueError("align and align_origin can't be used simultaneously")
+
+    # Never transform or reduce the same object twice.
+    if not inplace or traj_ref is traj_est:
+        traj_ref = deepcopy(traj_ref)
+    if not inplace:
+        traj_est = deepcopy(traj_est)
 
     ref_name = traj_ref.name or "reference"
     est_name = traj_est.name or "estimate"
@@ -122,20 +156,15 @@ def rpe(
     logger.info(rpe_result.pretty_str())
 
     # Restrict trajectories to delta ids for further processing steps.
-    if support_loop:
-        # Avoid overwriting if called repeatedly e.g. in Jupyter notebook.
-        import copy
-
-        traj_ref = copy.deepcopy(traj_ref)
-        traj_est = copy.deepcopy(traj_est)
     # Note: the pose at index 0 is added for plotting purposes, although it has
     # no RPE value assigned to it since it has no previous pose.
     # (for each pair (i, j), the 'delta_ids' represent only j)
     delta_ids_with_first_pose = [0, *rpe_metric.delta_ids]
     traj_ref.reduce_to_ids(delta_ids_with_first_pose)
     traj_est.reduce_to_ids(delta_ids_with_first_pose)
-    rpe_result.add_trajectory(ref_name, traj_ref)
-    rpe_result.add_trajectory(est_name, traj_est)
+    if include_trajectories:
+        rpe_result.add_trajectory(ref_name, traj_ref)
+        rpe_result.add_trajectory(est_name, traj_est)
 
     if isinstance(traj_est, PoseTrajectory3D):
         seconds_from_start = np.array(

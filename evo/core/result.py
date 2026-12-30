@@ -94,6 +94,11 @@ class Result:
         self.stats.update(stats_dict)
 
     def add_trajectory(self, name: str, traj: PosePath3D) -> None:
+        if name in self.trajectories:
+            logger.warning(
+                "Trajectory '%s' was already added to result, overwriting it.",
+                name,
+            )
         self.trajectories[name] = traj
 
 

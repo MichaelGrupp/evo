@@ -23,7 +23,26 @@ import unittest
 
 import numpy as np
 
-from evo.core import result
+from evo.core import metrics, result
+from evo.core.trajectory import PosePath3D
+from evo.core.units import Unit
+
+
+class TestMetricResult(unittest.TestCase):
+    def test_unit_change_preserves_earlier_result(self):
+        ref = PosePath3D(poses_se3=[np.eye(4)])
+        pose = np.eye(4)
+        pose[0, 3] = 1.5
+        metric = metrics.APE()
+        metric.process_data((ref, PosePath3D(poses_se3=[pose])))
+        meters = metric.get_result()
+
+        metric.change_unit(Unit.centimeters)
+
+        np.testing.assert_allclose(metric.error, [150.0])
+        np.testing.assert_allclose(meters.np_arrays["error_array"], [1.5])
+        self.assertEqual(meters.stats["mean"], 1.5)
+        self.assertEqual(meters.info["label"], "APE (m)")
 
 
 class TestMergeResult(unittest.TestCase):
